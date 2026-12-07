@@ -354,7 +354,7 @@ def live_services(cat_id):
     return [(r["service_name"].strip(), r["primary_sub_service_name"].strip(), r["minimum_service_price"]) for r in rows]
 
 
-def svc_icon(name):  # same keyword map as lib/features/booking/presentation/booking_ui.dart serviceIcon()
+def svc_icon(name):  # same keyword map as lib/features/book_repair/booking_state.dart serviceIcon()
     t = name.lower()
     for k, v in (("software", "code"), ("display", "monitor"), ("screen", "monitor"), ("motherboard", "chip"),
                  ("hardware", "chip"), ("damage", "crack"), ("power", "bolt"), ("battery", "bolt"), ("other", "help")):
@@ -689,6 +689,77 @@ BOOK.append((f"{n:02d} · Request submitted", f"""{STATUS}
 
 a = page("FixPapa App — Login v2", AUTH)
 open(os.path.join(OUT, "02-auth-v2.html"), "w").write(a)
+# ---------------------------------------------------------------- 01 · What needs fixing — home-style redesign
+# Same layout as BookCategoryScreen in lib/features/book_repair/category_screen.dart.
+P["tag"] = '<path d="M3.5 12.5l8-8H20v8.5l-8 8z"/><circle cx="15.5" cy="8.5" r="1.4"/>'
+FAST = ("laptop", "desktop", "printer")
+
+
+def dev_grid(items):
+    out = ""
+    for _, n, a, _b in items:
+        badge = '<div class="dg__b">2 hrs</div>' if a in FAST else ""
+        out += f'<div class="dg"><div class="dg__box"><div class="dg__ph">{art(a, 70)}</div>{badge}</div><div class="dg__t">{n}</div></div>'
+    return out
+
+
+W70 = "rgba(255,255,255,.85)"
+rprog = "".join(f'<i class="{"on" if i == 0 else ""}"></i>' for i in range(4))
+rlab = "".join(f'<span class="{"on" if i == 0 else ""}">{t}</span>' for i, t in enumerate(STEPS))
+PROMISES = [("clock", "Engineer in 2 hrs", "Pick a slot that suits you"), ("wallet", "Pay after the visit", "Only once your device is checked"),
+            ("shield", "90-day warranty", "On every repair we do")]
+prom = "".join(f'<div class="pm"><div class="pm__ic">{ic(i, 20, OR, 2)}</div><div><div class="pm__t">{t}</div><div class="pm__s">{d}</div></div></div>'
+               for i, t, d in PROMISES)
+BOOK[0] = (BOOK[0][0], f"""<div class="rh">
+  <div class="status" style="color:#FFFFFF;padding:0 8px">{STATUS[20:-6]}</div>
+  <div class="rh__bar"><div class="rh__back">{ic("back", 20, INK, 2)}</div><div class="h rh__t">Book a repair</div><div class="rh__s">Step 1 of 4</div></div>
+  <div class="rh__prog">{rprog}</div><div class="rh__lab">{rlab}</div>
+  <div class="h rh__h">What needs fixing?</div>
+  <div class="rh__sub">Pick your device. Engineer visits at your doorstep.</div>
+  <div class="rh__search">{ic("search", 20, INK3, 2)}<span>Search device, e.g. printer</span></div>
+  <div class="rh__offer">{ic("tag", 18, "#FFFFFF", 2)}<span>Get 20% off on your first repair</span>{ic("right", 16, "#FFFFFF", 2.2)}</div>
+</div>
+<div class="h dsec">Most booked</div>
+<div class="dgrid">{dev_grid(CATS[:6])}</div>
+<div class="h dsec">More devices</div>
+<div class="dgrid">{dev_grid(CATS[6:])}</div>
+<div class="band"></div>
+<div class="h dsec">Why book with FixPapa</div>
+<div class="pms">{prom}</div>""")
+CSS += f"""
+.screen[data-screen^="01 · What needs"] {{ height:auto; padding-bottom:40px; }}
+.rh {{ background:linear-gradient(135deg,{OR} 0%,#FF8A1F 100%); padding:0 16px 16px; display:flex; flex-direction:column; }}
+.rh__bar {{ margin-top:6px; display:flex; align-items:center; gap:12px; }}
+.rh__back {{ width:40px; height:40px; border-radius:20px; background:#FFFFFF; display:flex; align-items:center; justify-content:center; }}
+.rh__t {{ flex:1; font-size:17px; color:#FFFFFF; }}
+.rh__s {{ font-size:12.5px; font-weight:600; color:{W70}; }}
+.rh__prog {{ margin-top:14px; display:flex; gap:6px; }}
+.rh__prog i {{ flex:1; height:4px; border-radius:2px; background:rgba(255,255,255,.38); }}
+.rh__prog i.on {{ background:#FFFFFF; }}
+.rh__lab {{ margin-top:7px; display:flex; font-size:11px; font-weight:500; color:{W70}; }}
+.rh__lab span {{ flex:1; }}
+.rh__lab .on {{ color:#FFFFFF; font-weight:700; }}
+.rh__h {{ margin-top:18px; font-size:24px; line-height:30px; color:#FFFFFF; }}
+.rh__sub {{ margin-top:4px; font-size:13.5px; color:{W70}; }}
+.rh__search {{ margin-top:14px; height:48px; border-radius:24px; background:#FFFFFF; display:flex; align-items:center; gap:10px; padding:0 16px; box-shadow:0 4px 14px rgba(122,46,0,.12); }}
+.rh__search span {{ font-size:14.5px; color:{INK3}; }}
+.rh__offer {{ margin-top:14px; padding:10px 12px; border-radius:14px; background:rgba(255,255,255,.16); display:flex; align-items:center; gap:8px; }}
+.rh__offer span {{ flex:1; font-size:13.5px; font-weight:600; color:#FFFFFF; }}
+.dsec {{ margin:22px 16px 14px; font-size:18px; line-height:24px; }}
+.dgrid {{ padding:0 16px; display:flex; flex-wrap:wrap; gap:16px 10px; }}
+.dg {{ width:112px; display:flex; flex-direction:column; align-items:center; gap:7px; }}
+.dg__box {{ width:112px; height:95px; position:relative; display:flex; justify-content:center; }}
+.dg__ph {{ width:112px; height:87px; border-radius:14px; background:{BG2}; border:1px solid {LINE}; display:flex; align-items:center; justify-content:center; }}
+.dg__b {{ position:absolute; bottom:0; padding:2px 7px; border-radius:6px; background:#FFFFFF; border:1px solid #DCFCE7; font-size:10.5px; font-weight:700; color:{GREEN}; }}
+.dg__t {{ font-size:13px; line-height:17px; font-weight:500; color:{INK}; text-align:center; }}
+.band {{ height:8px; background:{BG2}; margin-top:24px; }}
+.pms {{ padding:0 16px; display:flex; flex-direction:column; gap:14px; }}
+.pm {{ display:flex; align-items:center; gap:12px; }}
+.pm__ic {{ width:42px; height:42px; border-radius:12px; background:{OR_SOFT}; display:flex; align-items:center; justify-content:center; }}
+.pm__t {{ font-size:14px; font-weight:700; color:{INK}; }}
+.pm__s {{ margin-top:2px; font-size:12px; color:{INK3}; }}
+"""
+
 b = page("FixPapa App — Book a Repair v2", BOOK)
 # category screen is taller than one phone (14 tiles) — let it grow
 b = b.replace('<main class="screen" data-screen="01 · What needs fixing', '<main class="screen" style="height:auto;padding-bottom:40px" data-screen="01 · What needs fixing', 1)

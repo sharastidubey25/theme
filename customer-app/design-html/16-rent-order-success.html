@@ -1,0 +1,103 @@
+<!doctype html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<title>FixPapa App — Rent order placed</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#E5E7EB; font-family:'Inter',sans-serif; color:#1E293B; -webkit-font-smoothing:antialiased; display:flex; justify-content:center; align-items:flex-start; gap:40px; padding:24px 0; }
+.screen { width:390px; background:#FFFFFF; display:flex; flex-direction:column; overflow:hidden; }
+.h { font-family:'Manrope',sans-serif; font-weight:800; color:#0B1220; }
+.hero { padding-bottom:26px; display:flex; flex-direction:column; align-items:center; text-align:center; }
+.hero--ok { background:linear-gradient(180deg,#E8F7EE 0%,#FFFFFF 100%); }
+.hero--wait { background:linear-gradient(180deg,#FEF3C7 0%,#FFFFFF 100%); }
+.status { width:100%; height:44px; padding:0 24px; display:flex; align-items:center; justify-content:space-between; font-weight:600; font-size:15px; color:#0B1220; }
+.ring { margin-top:18px; width:112px; height:112px; border-radius:56px; display:flex; align-items:center; justify-content:center; }
+.ring__in { width:72px; height:72px; border-radius:36px; display:flex; align-items:center; justify-content:center; }
+.hero__t { margin-top:16px; font-size:24px; line-height:30px; }
+.hero__s { margin-top:6px; padding:0 34px; font-size:13.5px; line-height:19px; color:#475569; }
+.paid { margin-top:14px; padding:6px 14px; border-radius:20px; background:#FFFFFF; border:1px solid #EEF0F4; display:flex; align-items:center; gap:6px; font-size:13px; color:#475569; }
+.paid b { font-family:'Manrope',sans-serif; font-weight:800; font-size:15px; color:#0B1220; }
+.card { margin:0 16px; padding:6px 14px; border-radius:16px; border:1px solid #EEF0F4; display:flex; flex-direction:column; }
+.kv { padding:9px 0; display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:13px; color:#475569; }
+.kv + .kv { border-top:1px solid #EEF0F4; }
+.kv b { display:flex; align-items:center; gap:6px; color:#0B1220; font-weight:600; text-align:right; }
+.copy { width:24px; height:24px; border-radius:7px; background:#FFF4EC; display:flex; align-items:center; justify-content:center; }
+.sec { margin:22px 16px 10px; display:flex; align-items:center; gap:8px; }
+.sec__t { flex:1; font-size:16px; }
+.sec__n { font-size:12px; color:#475569; }
+.sum { margin:0 16px; border:1px solid #EEF0F4; border-radius:16px; display:flex; flex-direction:column; }
+.sr { padding:10px 12px; display:flex; align-items:center; gap:10px; }
+.sr + .sr { border-top:1px solid #EEF0F4; }
+.sr__ph { width:52px; height:52px; border-radius:12px; background:#F6F7F9; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.sr__ph img { width:42px; height:42px; object-fit:contain; mix-blend-mode:multiply; }
+.sr__b { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.sr__t { font-size:13px; font-weight:700; color:#0B1220; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sr__s { font-size:11.5px; color:#475569; }
+.sr__p { display:flex; flex-direction:column; align-items:flex-end; }
+.sr__v { font-size:14px; }
+.sr__m { font-size:10.5px; color:#475569; }
+.ad { margin:12px 16px 0; padding:12px; border-radius:16px; background:#F6F7F9; display:flex; gap:10px; }
+.ad__ic { width:34px; height:34px; border-radius:17px; background:#FFFFFF; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.ad__k { font-size:11px; font-weight:600; color:#94A3B8; }
+.ad__n { margin-top:1px; font-size:13.5px; font-weight:700; color:#0B1220; }
+.ad__l { font-size:12.5px; line-height:17px; color:#1E293B; }
+.steps { margin:0 16px; padding:14px; border-radius:16px; border:1px solid #EEF0F4; display:flex; flex-direction:column; }
+.st { display:flex; gap:12px; }
+.st__rail { width:22px; display:flex; flex-direction:column; align-items:center; }
+.st__d { width:22px; height:22px; border-radius:11px; border:2px solid #EEF0F4; background:#FFFFFF; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.st__d.on { background:#16A34A; border-color:#16A34A; }
+.st__ln { width:2px; flex:1; min-height:22px; background:#EEF0F4; }
+.st__ln.on { background:#16A34A; }
+.st__b { padding-bottom:14px; display:flex; flex-direction:column; gap:2px; }
+.st:last-child .st__b { padding-bottom:0; }
+.st__t { font-size:13.5px; font-weight:600; color:#475569; }
+.st__t.on { font-weight:700; color:#0B1220; }
+.st__s { font-size:12px; color:#94A3B8; }
+.btns { margin:22px 16px 0; display:flex; flex-direction:column; gap:10px; }
+.btn { height:50px; border-radius:16px; display:flex; align-items:center; justify-content:center; gap:8px; font-size:15px; font-weight:700; }
+.btn--p { background:#FF6A00; color:#FFFFFF; }
+.btn--g { color:#1E293B; background:#F6F7F9; }
+.help { margin:16px 16px 30px; display:flex; align-items:center; justify-content:center; gap:6px; font-size:12.5px; color:#475569; }
+.help b { color:#FF6A00; }
+.note { margin:16px 16px 0; padding:12px 14px; border-radius:14px; background:#FEF3C7; display:flex; gap:10px; font-size:12.5px; line-height:18px; color:#1E293B; }
+</style></head><body>
+<div class="screen">
+  <div class="hero hero--ok">
+    <div class="status"><span>9:41</span><span style="font-size:12px">●●● ▮</span></div>
+    <div class="ring" style="background:#E8F7EE;border:8px solid #FFFFFF"><div class="ring__in" style="background:#16A34A"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div></div>
+    <div class="h hero__t">Order placed!</div>
+    <div class="hero__s">Your rental order is confirmed. Track it any time from My orders.</div>
+    <div class="paid"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>Paid <b>₹13,568.82</b></div>
+  </div>
+  <div class="card">
+    <div class="kv"><span>Order number</span><b>ORD240512<span class="copy"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FF6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg></span></b></div>
+    <div class="kv"><span>Placed at</span><b>07 Dec 2026, 11:42 AM</b></div>
+    <div class="kv"><span>Payment</span><b><span style="color:#16A34A">Payment completed</span></b></div>
+    <div class="kv"><span>Transaction ID</span><b>order_Pq8Xk2LmN0aB7c</b></div>
+  </div>
+  <div class="sec"><div class="h sec__t">On rent</div><div class="sec__n">Rental period 1 month</div></div>
+  <div class="sum"><div class="sr"><div class="sr__ph"><img src="data:image/jpeg;base64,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" alt=""></div><div class="sr__b"><div class="sr__t">Intel i7 10th Generation</div><div class="sr__s">Lenovo · Desktop · 1 unit</div></div><div class="sr__p"><div class="h sr__v">₹4,128.82</div><div class="sr__m">/month</div></div></div><div class="sr"><div class="sr__ph"><img src="data:image/jpeg;base64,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" alt=""></div><div class="sr__b"><div class="sr__t">Epson EcoTank L14150</div><div class="sr__s">Epson · Printer · 2 units</div></div><div class="sr__p"><div class="h sr__v">₹9,440</div><div class="sr__m">/month</div></div></div></div>
+  <div class="ad"><div class="ad__ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></div><div><div class="ad__k">DELIVER TO</div><div class="ad__n">Rahul Sharma</div><div class="ad__l">17B, Kumawat Colony, Jaipur, Rajasthan 302012</div></div></div>
+  <div class="sec"><div class="h sec__t">What happens next</div></div>
+  <div class="steps"><div class="st"><div class="st__rail"><div class="st__d on"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><div class="st__ln"></div></div><div class="st__b"><div class="st__t on">Order placed</div><div class="st__s">Today, 11:42 AM</div></div></div><div class="st"><div class="st__rail"><div class="st__d"></div><div class="st__ln"></div></div><div class="st__b"><div class="st__t">Order accepted</div><div class="st__s">We confirm stock & your address</div></div></div><div class="st"><div class="st__rail"><div class="st__d"></div></div><div class="st__b"><div class="st__t">Delivered & set up</div><div class="st__s">At your delivery address</div></div></div></div>
+  <div class="btns"><div class="btn btn--p">View order <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div><div class="btn btn--g">Back to home</div></div>
+  <div class="help"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3.5" y="13" width="4" height="6" rx="1.5"/><rect x="16.5" y="13" width="4" height="6" rx="1.5"/><path d="M18.5 19c0 1.2-1.5 2-4 2h-1.5"/></svg>Questions about your rental? <b>Get help</b></div>
+</div>
+<div class="screen">
+  <div class="hero hero--wait">
+    <div class="status"><span>9:41</span><span style="font-size:12px">●●● ▮</span></div>
+    <div class="ring" style="background:#FEF3C7;border:8px solid #FFFFFF"><div class="ring__in" style="background:#D97706"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></div></div>
+    <div class="h hero__t">Payment pending</div>
+    <div class="hero__s">We haven't received the payment yet. Your order is saved — check its status in My orders.</div>
+  </div>
+  <div class="card">
+    <div class="kv"><span>Order number</span><b>ORD240512<span class="copy"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FF6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg></span></b></div>
+    <div class="kv"><span>Placed at</span><b>07 Dec 2026, 11:42 AM</b></div>
+    <div class="kv"><span>Amount</span><b>₹13,568.82</b></div>
+    <div class="kv"><span>Payment</span><b><span style="color:#D97706">Payment pending</span></b></div>
+  </div>
+  <div class="note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><div>If money was deducted from your account, it will show up on the order once the bank confirms it.</div></div>
+  <div class="btns"><div class="btn btn--p">View order <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div><div class="btn btn--g">Back to home</div></div>
+  <div class="help"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3.5" y="13" width="4" height="6" rx="1.5"/><rect x="16.5" y="13" width="4" height="6" rx="1.5"/><path d="M18.5 19c0 1.2-1.5 2-4 2h-1.5"/></svg>Need help with a payment? <b>Get help</b></div>
+</div>
+</body></html>

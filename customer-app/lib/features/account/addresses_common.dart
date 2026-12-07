@@ -1,0 +1,1 @@
+enum AddressKind { address, branch }
