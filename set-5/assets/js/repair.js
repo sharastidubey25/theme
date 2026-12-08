@@ -317,5 +317,12 @@
   const want = new URLSearchParams(location.search).get('device');
   const pre = want && cats.find((c) => c.textContent.trim() === want);
   if (pre) pickCat(pre);
+  // &brand=Dell&serial=5CD… (from My Account › Inventory "Book service") pre-selects the brand and notes the serial
+  const qs = new URLSearchParams(location.search), wantBrand = (qs.get('brand') || '').toLowerCase(), serial = qs.get('serial');
+  if (pre && wantBrand) {
+    const bt = $$('.rpm-brand', qBrand).find((b) => b.dataset.b === wantBrand.replace(/\s+/g, '-') || brandName(b.dataset.b).toLowerCase() === wantBrand);
+    if (bt) pickBrand(bt);
+  }
+  if (serial && F('details') && !F('details').value) F('details').value = `Device serial number: ${serial.slice(0, 40)}\n`;
   if (location.hash === '#book-now') open();
 })();

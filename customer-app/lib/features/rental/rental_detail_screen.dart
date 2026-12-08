@@ -130,369 +130,206 @@ class _RentalDetailScreenState extends ConsumerState<RentalDetailScreen> {
     final model = byKey['model'] ?? byKey['series'] ?? '';
     final gallery = p['product_gallery'] is List ? (p['product_gallery'] as List).map((e) => '$e').where((e) => !e.toLowerCase().endsWith('.avif')).toList() : <String>[];
     final photos = gallery.isEmpty ? [CdnPath.url(CdnPath.productGallery, null)] : [for (final g in gallery) CdnPath.url(CdnPath.productGallery, g)];
-    final tiles = <(String, String, String)>[
-      ('chip', 'Processor', _clean(p['processor'])),
-      ('bolt', 'RAM', _clean(p['ram'])),
-      ('box', 'Storage', _clean(p['storage'])),
-      ('printer', 'Printer type', _clean(p['printer_type'])),
-      ('doc', 'Technology', _clean(p['printer_technology'])),
-      ('monitor', 'Projector type', _clean(p['projector_type'])),
-      ('send', 'Ports', _clean(p['port'])),
-      ('tag', 'Model', model),
-    ].where((t) => t.$3.isNotEmpty).take(4).toList();
+    final title = rentalTitle(p);
+    final specLine = [
+      for (final k in const ['processor', 'ram', 'storage', 'printer_type', 'printer_technology', 'projector_type', 'port']) _clean(p[k]),
+      model,
+    ].where((x) => x.isNotEmpty && x.toLowerCase() != title.toLowerCase()).take(4).join(' · ');
     final price = toNum(p['selling_price']) - toNum(p['discount']);
     final rows = allSpecs ? desc.rows : desc.rows.take(6).toList();
     final top = MediaQuery.paddingOf(context).top;
+    Widget label(String t) => Padding(
+          padding: const EdgeInsets.fromLTRB(16, 22, 16, 6),
+          child: Text(t, style: AppText.b(11.5, color: AppColors.muted, w: FontWeight.w700).copyWith(letterSpacing: .6)),
+        );
+    Widget block(List<Widget> items) => Container(
+          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.line))),
+          child: Column(children: [
+            for (final (n, r) in items.indexed)
+              Container(
+                margin: const EdgeInsets.only(left: 16),
+                padding: const EdgeInsets.fromLTRB(0, 12, 16, 12),
+                alignment: Alignment.centerLeft,
+                decoration: BoxDecoration(border: n > 0 ? const Border(top: BorderSide(color: AppColors.line)) : null),
+                child: r,
+              ),
+          ]),
+        );
 
-    return Column(
-      children: [
-        Expanded(
-          child: ListView(
-            padding: EdgeInsets.zero,
-            children: [
-              // gallery
-              SizedBox(
-                height: 320 + top,
-                child: Stack(
-                  children: [
-                    Positioned.fill(
-                      child: ColoredBox(
-                        color: AppColors.bg2,
-                        child: PageView.builder(
-                          itemCount: photos.length,
-                          onPageChanged: (i) => setState(() => photo = i),
-                          itemBuilder: (_, i) => Padding(
-                            padding: EdgeInsets.fromLTRB(50, top + 60, 50, 40),
-                            child: NetImg(photos[i], fit: BoxFit.contain, bg: AppColors.bg2),
-                          ),
-                        ),
-                      ),
+    return Column(children: [
+      Expanded(
+        child: ListView(padding: EdgeInsets.zero, children: [
+          // gallery
+          SizedBox(
+            height: 320 + top,
+            child: Stack(children: [
+              Positioned.fill(
+                child: ColoredBox(
+                  color: AppColors.bg2,
+                  child: PageView.builder(
+                    itemCount: photos.length,
+                    onPageChanged: (i) => setState(() => photo = i),
+                    itemBuilder: (_, i) => Padding(
+                      padding: EdgeInsets.fromLTRB(50, top + 60, 50, 44),
+                      child: NetImg(photos[i], fit: BoxFit.contain, bg: AppColors.bg2),
                     ),
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      top: top,
-                      child: _TopBar(cartCount: (cart ?? const []).length, floating: true),
-                    ),
-                    const Positioned(left: 16, bottom: 36, child: Tag('FOR RENT', bg: AppColors.navy)),
-                    if (photos.length > 1)
-                      Positioned(
-                        right: 16,
-                        bottom: 38,
-                        child: Row(
-                          children: [
-                            for (var i = 0; i < photos.length; i++)
-                              AnimatedContainer(
-                                duration: const Duration(milliseconds: 200),
-                                margin: const EdgeInsets.only(left: 4),
-                                width: i == photo ? 16 : 6,
-                                height: 6,
-                                decoration: BoxDecoration(color: i == photo ? AppColors.orange : AppColors.line2, borderRadius: BorderRadius.circular(3)),
-                              ),
-                          ],
-                        ),
-                      ),
-                  ],
+                  ),
                 ),
               ),
-              // sheet
-              Transform.translate(
-                offset: const Offset(0, -20),
+              Positioned(left: 0, right: 0, top: top, child: _TopBar(cartCount: (cart ?? const []).length, floating: true)),
+              Positioned(
+                left: 16,
+                bottom: 16,
                 child: Container(
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-                  ),
-                  padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${_clean(p['brand'])} · ${_clean(p['category'])}',
-                        style: AppText.b(12, color: AppColors.muted, w: FontWeight.w600),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(rentalTitle(p), style: AppText.h(21, height: 27)),
-                      if (desc.intro.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          desc.intro.first,
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppText.b(13, color: AppColors.ink3, height: 19),
-                        ),
-                      ],
-                      const SizedBox(height: 12),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
-                        children: [
-                          Text(inr(price), style: AppText.h(24)),
-                          const SizedBox(width: 4),
-                          Text('/month', style: AppText.b(13, color: AppColors.ink3)),
-                        ],
-                      ),
-                      if (tiles.isNotEmpty) ...[
-                        const SizedBox(height: 16),
-                        LayoutBuilder(
-                          builder: (context, c) {
-                            final w = (c.maxWidth - 10) / 2;
-                            return Wrap(
-                              spacing: 10,
-                              runSpacing: 10,
-                              children: [
-                                for (final (icon, label, value) in tiles)
-                                  Container(
-                                    width: w,
-                                    padding: const EdgeInsets.all(12),
-                                    decoration: BoxDecoration(color: AppColors.bg2, borderRadius: BorderRadius.circular(14)),
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Container(
-                                          width: 32,
-                                          height: 32,
-                                          alignment: Alignment.center,
-                                          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)),
-                                          child: AppIcon(icon, size: 18, color: AppColors.orange, stroke: 2),
-                                        ),
-                                        const SizedBox(height: 8),
-                                        Text(
-                                          label,
-                                          style: AppText.b(11, color: AppColors.muted, w: FontWeight.w500),
-                                        ),
-                                        const SizedBox(height: 1),
-                                        Text(
-                                          value,
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: AppText.b(13, color: AppColors.ink, w: FontWeight.w700, height: 17),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                              ],
-                            );
-                          },
-                        ),
-                      ],
-                      const SizedBox(height: 16),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                        decoration: BoxDecoration(color: AppColors.orangeSoft, borderRadius: BorderRadius.circular(16)),
-                        child: Column(
-                          children: [
-                            for (final (i, (icon, t, s)) in const [
-                              ('calendar', 'Monthly plan', 'Pay month by month'),
-                              ('truck', 'Delivered & set up', 'At home or office'),
-                              ('office', 'Home & office use', 'For personal or business work'),
-                            ].indexed)
-                              Container(
-                                padding: const EdgeInsets.symmetric(vertical: 9),
-                                decoration: BoxDecoration(
-                                  border: i > 0 ? const Border(top: BorderSide(color: Color(0xFFFCD9BD))) : null,
-                                ),
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      width: 34,
-                                      height: 34,
-                                      alignment: Alignment.center,
-                                      decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                                      child: AppIcon(icon, size: 18, color: AppColors.orange, stroke: 2),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            t,
-                                            style: AppText.b(13, color: AppColors.ink, w: FontWeight.w700),
-                                          ),
-                                          Text(s, style: AppText.b(11.5, color: AppColors.ink3)),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                      if (desc.rows.isNotEmpty) ...[
-                        const SizedBox(height: 22),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Expanded(child: Text('Full specifications', style: AppText.h(17, height: 22))),
-                            Text('${desc.rows.length} details', style: AppText.b(12, color: AppColors.ink3)),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        Container(
-                          clipBehavior: Clip.antiAlias,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: AppColors.line),
-                          ),
-                          child: Column(
-                            children: [
-                              for (final (i, (k, val)) in rows.indexed)
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-                                  decoration: BoxDecoration(
-                                    border: i > 0 ? const Border(top: BorderSide(color: AppColors.line)) : null,
-                                  ),
-                                  child: Row(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      SizedBox(
-                                        width: 120,
-                                        child: Text(k, style: AppText.b(12.5, color: AppColors.ink3)),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: Text(
-                                          val,
-                                          style: AppText.b(12.5, color: AppColors.ink, w: FontWeight.w600),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              if (desc.rows.length > 6)
-                                InkWell(
-                                  onTap: () => setState(() => allSpecs = !allSpecs),
-                                  child: Container(
-                                    height: 44,
-                                    decoration: const BoxDecoration(
-                                      border: Border(top: BorderSide(color: AppColors.line)),
-                                    ),
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        Text(
-                                          allSpecs ? 'Show less' : 'Show all ${desc.rows.length}',
-                                          style: AppText.b(13, color: AppColors.orange, w: FontWeight.w700),
-                                        ),
-                                        const SizedBox(width: 4),
-                                        Transform.rotate(
-                                          angle: allSpecs ? 3.1416 : 0,
-                                          child: const AppIcon('down', size: 15, color: AppColors.orange, stroke: 2.4),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ],
-                      if (desc.intro.length > 1) ...[
-                        const SizedBox(height: 22),
-                        Text('About this product', style: AppText.h(17, height: 22)),
-                        const SizedBox(height: 8),
-                        for (final para in desc.intro.skip(1))
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: Text(para, style: AppText.b(13, color: AppColors.ink2, height: 20)),
-                          ),
-                      ],
-                      GestureDetector(
-                        onTap: () => context.push('/support'),
-                        child: Container(
-                          margin: const EdgeInsets.only(top: 20),
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(color: AppColors.ink, borderRadius: BorderRadius.circular(18)),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 44,
-                                height: 44,
-                                alignment: Alignment.center,
-                                decoration: const BoxDecoration(color: AppColors.navy, shape: BoxShape.circle),
-                                child: const AppIcon('headset', size: 22, color: AppColors.orange),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text('Need more units or another model?', style: AppText.h(14, color: Colors.white)),
-                                    const SizedBox(height: 3),
-                                    Text("Tell us what you need — we'll arrange it", style: AppText.b(12, color: AppColors.muted)),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Container(
-                                width: 34,
-                                height: 34,
-                                alignment: Alignment.center,
-                                decoration: const BoxDecoration(color: AppColors.orange, shape: BoxShape.circle),
-                                child: const AppIcon('arrow', size: 16, color: Colors.white, stroke: 2.2),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                    ],
-                  ),
+                  height: 24,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+                  child: Text('For rent', style: AppText.b(11.5, color: AppColors.ink3, w: FontWeight.w600)),
                 ),
               ),
-            ],
+              if (photos.length > 1)
+                Positioned(
+                  right: 16,
+                  bottom: 25,
+                  child: Row(children: [
+                    for (var i = 0; i < photos.length; i++)
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        margin: const EdgeInsets.only(left: 4),
+                        width: i == photo ? 14 : 5,
+                        height: 5,
+                        decoration: BoxDecoration(color: i == photo ? AppColors.ink3 : AppColors.line2, borderRadius: BorderRadius.circular(3)),
+                      ),
+                  ]),
+                ),
+            ]),
           ),
-        ),
-        // sticky price + cart bar
-        Container(
-          padding: EdgeInsets.fromLTRB(16, 12, 16, 12 + MediaQuery.paddingOf(context).bottom),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            border: Border(top: BorderSide(color: AppColors.line)),
-            boxShadow: [BoxShadow(color: Color(0x0F0B1220), blurRadius: 18, offset: Offset(0, -6))],
+          // summary
+          Container(
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
+            decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.line))),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text([_clean(p['brand']), _clean(p['category'])].where((e) => e.isNotEmpty).join(' · '), style: AppText.b(12.5, color: AppColors.muted)),
+              const SizedBox(height: 4),
+              Text(title, style: AppText.h(21, height: 27)),
+              if (specLine.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(specLine, style: AppText.b(13, color: AppColors.ink3, height: 19)),
+              ],
+              const SizedBox(height: 14),
+              Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+                Text(inr(price), style: AppText.h(24)),
+                const SizedBox(width: 4),
+                Text('/month', style: AppText.b(13, color: AppColors.ink3)),
+              ]),
+              const SizedBox(height: 4),
+              Text('Delivered & set up · Pay month by month', style: AppText.b(12, color: AppColors.muted)),
+            ]),
           ),
-          child: Row(
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(inr(price), style: AppText.h(19, height: 24)),
-                  Text('per month', style: AppText.b(11.5, color: AppColors.ink3)),
-                ],
-              ),
-              const SizedBox(width: 14),
-              if (cartId != null) ...[
-                SizedBox(
-                  width: 50,
-                  height: 50,
-                  child: OutlinedButton(
-                    onPressed: busy ? null : () => _cart(p, cartId),
-                    style: OutlinedButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      side: const BorderSide(color: AppColors.line),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                    ),
-                    child: busy
-                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.orange))
-                        : const AppIcon('trash', size: 19, color: AppColors.ink3, stroke: 2),
+          label('RENTAL PLAN'),
+          block([
+            for (final (t, s) in const [
+              ('Monthly plan', 'Pay month by month'),
+              ('Delivered & set up', 'At home or office'),
+              ('Home & office use', 'For personal or business work'),
+            ])
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Padding(padding: EdgeInsets.only(top: 1), child: AppIcon('check', size: 15, color: AppColors.ink3, stroke: 2.2)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(t, style: AppText.b(13.5, color: AppColors.ink, w: FontWeight.w600)),
+                    Text(s, style: AppText.b(12.5, color: AppColors.muted)),
+                  ]),
+                ),
+              ]),
+          ]),
+          if (desc.rows.isNotEmpty) ...[
+            label('SPECIFICATIONS'),
+            block([
+              for (final (k, val) in rows)
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  SizedBox(width: 130, child: Text(k, style: AppText.b(13, color: AppColors.ink3))),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(val, style: AppText.b(13, color: AppColors.ink, w: FontWeight.w600))),
+                ]),
+              if (desc.rows.length > 6)
+                GestureDetector(
+                  onTap: () => setState(() => allSpecs = !allSpecs),
+                  behavior: HitTestBehavior.opaque,
+                  child: Text(allSpecs ? 'Show less' : 'Show all ${desc.rows.length}', style: AppText.b(13, color: AppColors.orange, w: FontWeight.w700)),
+                ),
+            ]),
+          ],
+          if (desc.intro.isNotEmpty) ...[
+            label('ABOUT'),
+            Container(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+              decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.line))),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                for (final (n, para) in desc.intro.indexed)
+                  Padding(
+                    padding: EdgeInsets.only(top: n > 0 ? 8 : 0),
+                    child: Text(para, style: AppText.b(13, color: AppColors.ink2, height: 20)),
                   ),
+              ]),
+            ),
+          ],
+          InkWell(
+            onTap: () => context.push('/support'),
+            child: Container(
+              margin: const EdgeInsets.only(top: 10),
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+              decoration: const BoxDecoration(border: Border.symmetric(horizontal: BorderSide(color: AppColors.line))),
+              child: Row(children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('Need more units or another model?', style: AppText.b(14, color: AppColors.ink, w: FontWeight.w600)),
+                    Text("Tell us what you need — we'll arrange it", style: AppText.b(12.5, color: AppColors.muted)),
+                  ]),
                 ),
                 const SizedBox(width: 10),
-                Expanded(
-                  child: AppButton('Go to cart', icon: 'arrow', height: 50, onTap: () => context.push('/cart')),
-                ),
-              ] else
-                Expanded(
-                  child: AppButton('Add to cart', leading: 'cart', height: 50, loading: busy, onTap: () => _cart(p, null)),
-                ),
-            ],
+                Text('Talk to us ›', style: AppText.b(13, color: AppColors.orange, w: FontWeight.w700)),
+              ]),
+            ),
           ),
-        ),
-      ],
-    );
+          const SizedBox(height: 24),
+        ]),
+      ),
+      // sticky price + cart bar
+      Container(
+        padding: EdgeInsets.fromLTRB(16, 12, 16, 12 + MediaQuery.paddingOf(context).bottom),
+        decoration: const BoxDecoration(color: Colors.white, border: Border(top: BorderSide(color: AppColors.line))),
+        child: Row(children: [
+          Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            Text(inr(price), style: AppText.h(19, height: 24)),
+            Text('per month', style: AppText.b(11.5, color: AppColors.muted)),
+          ]),
+          const SizedBox(width: 12),
+          if (cartId != null) ...[
+            SizedBox(
+              width: 50,
+              height: 50,
+              child: OutlinedButton(
+                onPressed: busy ? null : () => _cart(p, cartId),
+                style: OutlinedButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  side: const BorderSide(color: AppColors.line),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                ),
+                child: busy
+                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.orange))
+                    : const AppIcon('trash', size: 19, color: AppColors.ink3, stroke: 2),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(child: AppButton('Go to cart', height: 50, onTap: () => context.push('/cart'))),
+          ] else
+            Expanded(child: AppButton('Add to cart', height: 50, loading: busy, onTap: () => _cart(p, null))),
+        ]),
+      ),
+    ]);
   }
 }
 
@@ -515,7 +352,7 @@ class _TopBar extends StatelessWidget {
             color: Colors.white,
             shape: BoxShape.circle,
             border: floating ? null : Border.all(color: AppColors.line),
-            boxShadow: floating ? const [BoxShadow(color: Color(0x140B1220), blurRadius: 10, offset: Offset(0, 3))] : null,
+            boxShadow: floating ? const [BoxShadow(color: Color(0x0F0B1220), blurRadius: 8, offset: Offset(0, 2))] : null,
           ),
           child: AppIcon(icon, size: 20, color: AppColors.ink, stroke: icon == 'back' ? 2 : 1.9),
         ),

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Care Pack | FixPapa</title>
 <meta name="robots" content="index,follow">
-<meta name="description" content="FixPapa Care Pack: prepaid yearly care for your laptop, desktop or printer. Doorstep visits, deep cleaning, health checks and priority support from ₹999 a year.">
+<meta name="description" content="FixPapa Care Pack for Windows laptops: prepaid service visits and remote support. Essential, Plus and Premium packs from ₹1,499.">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:site" content="@FixPapaOfficial">
 <meta property="og:title" content="FixPapa - Trusted Electronics &amp; Gadget Repair at Your Doorstep">
@@ -23,7 +23,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css?v=15.6">
 <link rel="stylesheet" href="assets/css/inner.css?v=1.0">
-<link rel="stylesheet" href="assets/css/care-pack.css?v=1.0">
+<link rel="stylesheet" href="assets/css/care-pack.css?v=1.1">
 <link rel="stylesheet" href="assets/css/assistant.css?v=1.2">
 <script>document.documentElement.classList.add('js')</script>
 <script>try{var t=localStorage.getItem('fp-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -169,7 +169,7 @@
           <div class="mm-panes">
             <div class="mm-pane" id="mm-services-0" role="tabpanel" aria-labelledby="mm-services-0-t" hidden><a class="mm-card" href="repair.html"><b>Book a Repair</b><span>Laptops, desktops, printers and more, fixed with up to 3 years warranty.</span></a><a class="mm-card" href="repair.html"><b>Doorstep Pickup &amp; Drop</b><span>We collect the device from your home or office and bring it back fixed.</span></a><a class="mm-card" href="index.html#warranty"><b>Check Your Warranty</b><span>Enter your serial number to see your device’s warranty status.</span></a><a class="mm-card" href="service-centers.html"><b>Find Service Centers</b><span>Brand service centres across India for 100+ brands.</span></a></div>
             <div class="mm-pane" id="mm-services-1" role="tabpanel" aria-labelledby="mm-services-1-t" hidden><a class="mm-card" href="index.html#support"><b>Remote Technical Support</b><span>Talk to an expert and get it fixed on a call, from ₹5/min.</span></a><a class="mm-card" href="index.html#support"><b>24/7 Help</b><span>Experts online round the clock, no home visit needed.</span></a></div>
-            <div class="mm-pane on" id="mm-services-2" role="tabpanel" aria-labelledby="mm-services-2-t"><a class="mm-card" href="pulse.html"><b>Device Health</b><span>Check your device’s health and fix issues before they become repairs.</span></a><a class="mm-card" href="pulse.html"><b>FixPapa Pulse</b><span>Monitor, predict and prevent problems across your devices in real time.</span></a><a class="mm-card" href="care-pack.html"><b>Care Pack</b><span>Prepaid yearly care for one device: visits, cleaning and priority support.</span></a><a class="mm-card" href="extended-warranty.html"><b>Extended Hardware Warranty</b><span>Stay covered after the brand warranty ends: 3, 6 or 12 month plans.</span></a></div>
+            <div class="mm-pane on" id="mm-services-2" role="tabpanel" aria-labelledby="mm-services-2-t"><a class="mm-card" href="pulse.html"><b>Device Health</b><span>Check your device’s health and fix issues before they become repairs.</span></a><a class="mm-card" href="pulse.html"><b>FixPapa Pulse</b><span>Monitor, predict and prevent problems across your devices in real time.</span></a><a class="mm-card" href="care-pack.html"><b>Care Pack</b><span>Prepaid care for Windows laptops: service visits, remote support and cleaning.</span></a><a class="mm-card" href="extended-warranty.html"><b>Extended Hardware Warranty</b><span>Stay covered after the brand warranty ends: 6 or 12 month plans for Windows laptops.</span></a></div>
             <div class="mm-pane" id="mm-services-3" role="tabpanel" aria-labelledby="mm-services-3-t" hidden><a class="mm-card" href="sell-ewaste.html"><b>E-Waste Recycling</b><span>Sell old gadgets and get paid. Free doorstep pickup, data 100% wiped.</span></a></div>
           </div>
         </div>
@@ -229,20 +229,21 @@
 <section class="cp-page">
   <div class="container">
     <nav class="ip-crumb" aria-label="Breadcrumb"><a href="index.html">Home</a><svg width="14" height="14"><use href="#i-chev-r"/></svg><span>Device Care</span><svg width="14" height="14"><use href="#i-chev-r"/></svg><span aria-current="page">Care Pack</span></nav>
-    <header class="ip-hero cp-hero" data-reveal>
+    <div class="cp-mine" id="cpMine" role="region" aria-label="Your Care Pack" hidden></div>
+      <header class="ip-hero cp-hero" data-reveal>
       <div class="cp-hero-in">
         <div class="ip-hero-copy">
           <span class="ip-tag">New · Device Care</span>
-          <h1>One pack. <span>A whole year of care.</span></h1>
-          <p>Prepaid care for your laptop, desktop or printer. Doorstep visits, deep cleaning, health checks and priority support, all for one simple yearly price.</p>
+          <h1>One pack. <span>Care all year long.</span></h1>
+          <p>Prepaid care for your Windows laptop. Doorstep service visits, remote support, deep cleaning and health checks, all for one simple price.</p>
           <div class="cp-hero-act">
             <a href="#packs" class="btn" data-ripple>Explore packs <svg class="arrow" width="18" height="18"><use href="#i-arrow"/></svg></a>
             <a href="#how" class="ip-glass"><svg width="18" height="18"><use href="#i-play"/></svg>How it works</a>
           </div>
           <ul class="cp-hero-stats">
-            <li><b data-cp-from>₹999</b>packs from, per year</li>
-            <li><b>12 h</b>fastest engineer visit</li>
-            <li><b>20%</b>off spare parts, max</li>
+            <li><b data-cp-from>₹1,499</b>packs from, incl. GST</li>
+            <li><b>10</b>service visits in Premium</li>
+            <li><b>13</b>months max validity</li>
           </ul>
         </div>
         <div class="cp-art" aria-hidden="true">
@@ -257,7 +258,6 @@
         </div>
       </div>
     </header>
-    <div class="cp-mine" id="cpMine" role="status" hidden></div>
   </div>
 </section>
 
@@ -265,12 +265,13 @@
   <div class="container">
     <div class="cp-head">
       <span class="cp-kicker">Care Pack plans</span>
-      <h2>Pick your device, <span>choose your care</span></h2>
-      <p>Every pack runs for 12 months from the day you buy it. Prices change with the device you choose.</p>
+      <h2>Pick your pack, <span>we’ll take care of the rest</span></h2>
+      <p>Packs run 6, 12 or 13 months from the day you buy. Every service visit and remote session is counted on your pack.</p>
     </div>
     <div class="cp-devs" id="cpDevices" role="radiogroup" aria-label="Choose your device"></div>
     <div class="cp-packs" id="cpPacks" aria-live="polite"></div>
-    <p class="cp-note">Spare parts are billed separately at the pack discount. Need cover for 10+ devices? See our <a href="amc.html">AMC plans</a>.</p>
+    <p class="cp-note cp-note--apple" id="cpDevNote" hidden></p>
+      <p class="cp-note">Spare parts are billed separately. Need cover for 10+ devices? See our <a href="amc.html">AMC plans</a>.</p>
   </div>
 </section>
 
@@ -290,7 +291,7 @@
   <div class="container">
     <div class="cp-head"><span class="cp-kicker">How it works</span><h2>Covered in <span>three steps</span></h2></div>
     <ol class="cp-steps">
-      <li><span class="ic"><svg width="22" height="22"><use href="#i-check"/></svg></span><b>Buy a pack</b><p>Choose your device and the pack that suits how you use it.</p></li>
+      <li><span class="ic"><svg width="22" height="22"><use href="#i-check"/></svg></span><b>Buy a pack</b><p>Choose the pack that suits how you use your laptop.</p></li>
       <li><span class="ic"><svg width="22" height="22"><use href="#i-laptop"/></svg></span><b>Register your device</b><p>Add the brand and model. We run a first health check.</p></li>
       <li><span class="ic"><svg width="22" height="22"><use href="#i-calendar"/></svg></span><b>Book care anytime</b><p>Book a visit or remote session whenever you need one.</p></li>
     </ol>
@@ -305,10 +306,11 @@
       <p>Anything else? Call <a href="tel:+918696544448">+91 86965 44448</a> or <a href="contact.html">write to us</a>.</p>
     </div>
     <div class="cp-faq ip-faq">
-      <details><summary>What is a Care Pack?</summary><p>A Care Pack is a prepaid yearly service plan for one device. It covers doorstep visits, cleaning, health checks and support, so you pay once and stop worrying about every small issue.</p></details>
-      <details><summary>Are spare parts included?</summary><p>Spare parts are billed separately, but every pack gives you a discount on them. Our engineer always shares the price before replacing anything.</p></details>
+      <details><summary>What is a Care Pack?</summary><p>A Care Pack is a prepaid service plan for one Windows laptop. It covers doorstep visits, cleaning, health checks and support, so you pay once and stop worrying about every small issue.</p></details>
+      <details><summary>Are spare parts included?</summary><p>Spare parts are billed separately. Our engineer always shares the price before replacing anything.</p></details>
+          <details><summary>Which devices can I buy it for?</summary><p>Care Pack is available for Windows laptops. Apple MacBooks have separate pricing, so call us on +91 86965 44448 for a MacBook quote.</p></details>
       <details><summary>Can I use one pack for more than one device?</summary><p>Each pack covers one device. For several devices, buy a pack for each, or see our AMC plans for offices and businesses.</p></details>
-      <details><summary>When does my pack start?</summary><p>Your pack starts on the day of purchase and is valid for 12 months. You can book your first visit right after paying.</p></details>
+      <details><summary>When does my pack start and end?</summary><p>Your pack starts on the day of purchase. Essential is valid for 6 months, Plus for 12 months and Premium for 13 months (12 + 1 month free). Your start date, expiry date and visits left show at the top of this page.</p></details>
       <details><summary>Will I get a GST invoice?</summary><p>Yes. Every pack comes with an invoice. Add your GSTIN before paying to get a GST invoice in your business name.</p></details>
     </div>
   </div>
@@ -395,8 +397,8 @@
 <script src="assets/js/megamenu.js?v=1.0"></script>
 <script src="assets/js/auth.js?v=1.3"></script>
 <script src="assets/js/gst-board.js?v=1.3"></script>
-<script src="assets/js/care-pack-data.js?v=1.0"></script>
-<script src="assets/js/care-pack.js?v=1.0"></script>
+<script src="assets/js/care-pack-data.js?v=1.1"></script>
+<script src="assets/js/care-pack.js?v=1.1"></script>
 <script src="assets/js/assistant/service.js?v=1.0"></script>
 <script src="assets/js/assistant/mock-service.js?v=1.1"></script>
 <script src="assets/js/assistant/conversation.js?v=1.0"></script>

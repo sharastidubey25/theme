@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/network/api_client.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/utils/format.dart';
 import '../../core/utils/pricing.dart';
@@ -84,4 +85,71 @@ class ProductRail extends StatelessWidget {
           itemBuilder: (_, i) => ProductCard(product: items[i]),
         ),
       );
+}
+
+/// Shared listing tile (Refurbished, Product list) — borderless product tile: photo (heart), brand · rating, name, price / MRP / % off, "Add to cart" link.
+class ShopTile extends StatelessWidget {
+  const ShopTile({super.key, required this.p, required this.cartBusy, required this.onCart, required this.onWish});
+  final Map<String, dynamic> p;
+  final bool cartBusy;
+  final VoidCallback onCart, onWish;
+  @override
+  Widget build(BuildContext context) {
+    final price = OfferPrice.listing(p);
+    final name = str(p['product_name'], '').replaceAll(RegExp(r'\(\s*Refurbished\s*\)', caseSensitive: false), '').trim().replaceAll(RegExp(r'^"+|"+$'), '');
+    final rating = toNum(p['average_rating']);
+    final inCart = asList(p['cart_item']).isNotEmpty;
+    final inWish = asList(p['wishlist_item']).isNotEmpty;
+    return GestureDetector(
+      onTap: () => context.push(productRoute(p)),
+      behavior: HitTestBehavior.opaque,
+      child: LayoutBuilder(builder: (context, c) {
+        final imgH = c.maxWidth * .87;
+        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Container(
+            height: imgH,
+            decoration: BoxDecoration(color: AppColors.bg2, borderRadius: BorderRadius.circular(14)),
+            child: Stack(children: [
+              Center(child: NetImg(productImage(p), width: imgH * .75, height: imgH * .75, fit: BoxFit.contain, bg: AppColors.bg2)),
+              Positioned(
+                right: 4,
+                top: 4,
+                child: IconButton(
+                  onPressed: onWish,
+                  visualDensity: VisualDensity.compact,
+                  icon: AppIcon('heart', size: 18, color: inWish ? AppColors.orange : AppColors.muted, fill: inWish ? AppColors.orange : null),
+                ),
+              ),
+            ]),
+          ),
+          const SizedBox(height: 10),
+          Row(children: [
+            Expanded(child: Text(str(p['brand_name'], ''), maxLines: 1, style: AppText.b(11.5, color: AppColors.muted))),
+            if (rating > 0) Text('★ ${rating.toStringAsFixed(1)}', style: AppText.b(11.5, color: AppColors.muted)),
+          ]),
+          const SizedBox(height: 2),
+          SizedBox(height: 34, child: Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.b(13, color: AppColors.ink, w: FontWeight.w500, height: 17))),
+          const SizedBox(height: 6),
+          Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+            Text(inr(price.sellingPrice, decimals: false), style: AppText.h(15.5)),
+            if (price.percent > 0) ...[
+              const SizedBox(width: 6),
+              Flexible(child: Text(inr(price.costPrice, decimals: false), maxLines: 1, overflow: TextOverflow.clip, style: AppText.b(11.5, color: AppColors.muted, deco: TextDecoration.lineThrough))),
+              const SizedBox(width: 6),
+              Text('${price.percent}% off', style: AppText.b(11.5, color: AppColors.green, w: FontWeight.w600)),
+            ],
+          ]),
+          const SizedBox(height: 8),
+          GestureDetector(
+            onTap: cartBusy ? null : (inCart ? () => context.push('/cart') : onCart),
+            behavior: HitTestBehavior.opaque,
+            child: cartBusy
+                ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.orange))
+                : Text(inCart ? 'In cart ✓' : 'Add to cart',
+                    style: AppText.b(13, color: inCart ? AppColors.ink3 : AppColors.orange, w: inCart ? FontWeight.w600 : FontWeight.w700)),
+          ),
+        ]);
+      }),
+    );
+  }
 }

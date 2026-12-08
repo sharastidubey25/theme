@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -9,7 +10,7 @@ import '../../shared/widgets/feedback.dart';
 import '../../shared/widgets/kit.dart';
 import '../../shared/widgets/login_sheet.dart';
 
-/// RN Account menu (same items and visibility rules).
+/// RN Account menu (same items and visibility rules) — design-html/20-account.html (generator: _generators/gen_account.py).
 class AccountScreen extends ConsumerStatefulWidget {
   const AccountScreen({super.key});
   @override
@@ -43,69 +44,135 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
       return const SignedOutView(icon: 'user', title: 'Your FixPapa account', message: 'Log in to manage bookings, orders, addresses and your wallet.', from: '/account');
     }
     final firmAdmin = !u.isIndividual && !u.isSubCustomer;
+    String web(String url, String title) => '/web?url=${Uri.encodeComponent(url)}&title=${Uri.encodeComponent(title)}';
+    final shortcuts = <(String, String, VoidCallback)>[
+      ('wrench', 'My repairs', () => context.go('/bookings')),
+      ('bag', 'Orders', () => context.push('/orders')),
+      ('heart', 'Wishlist', () => context.push('/wishlist')),
+      ('wallet', 'Wallet', () => context.push('/wallet')),
+    ];
     final groups = <(String, List<(String, String, VoidCallback)>)>[
-      ('Activity', [
-        ('wrench', 'Service tickets', () => context.go('/bookings')),
-        ('bag', 'Orders', () => context.push('/orders')),
-        ('heart', 'Wishlist', () => context.push('/wishlist')),
-        ('wallet', 'Wallet', () => context.push('/wallet')),
-      ]),
-      ('Profile', [
-        ('user', 'Personal data', () => context.push('/profile')),
-        ('pin', 'Addresses', () => context.push('/addresses')),
+      ('MY PROFILE', [
+        ('user', 'Personal details', () => context.push('/profile')),
+        ('pin', 'Saved addresses', () => context.push('/addresses')),
         if (firmAdmin) ('office', 'Firm branches', () => context.push('/branches')),
-        ('bell', 'Notification settings', () => context.push('/notifications')),
+        ('bell', 'Notifications', () => context.push('/notifications')),
       ]),
-      ('Help', [
-        ('headset', 'Contact us', () => context.push('/web?url=${Uri.encodeComponent(AppConfig.contactUrl)}&title=Contact%20us')),
-        ('doc', 'Terms & conditions', () => context.push('/web?url=${Uri.encodeComponent(AppConfig.termsUrl)}&title=Terms%20%26%20conditions')),
-        ('lock', 'Privacy policy', () => context.push('/web?url=${Uri.encodeComponent(AppConfig.privacyUrl)}&title=Privacy%20policy')),
+      ('HELP & LEGAL', [
+        ('headset', 'Contact us', () => context.push(web(AppConfig.contactUrl, 'Contact us'))),
+        ('doc', 'Terms & conditions', () => context.push(web(AppConfig.termsUrl, 'Terms & conditions'))),
+        ('lock', 'Privacy policy', () => context.push(web(AppConfig.privacyUrl, 'Privacy policy'))),
       ]),
     ];
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        bottom: false,
-        child: RefreshIndicator(
+    final sub = ['+91 ${u.mobile}', if (u.firmName.isNotEmpty) u.firmName].join(' · ');
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: AppColors.bg2,
+        body: RefreshIndicator(
+          color: AppColors.orange,
           onRefresh: () => ref.read(sessionProvider.notifier).refresh(),
-          child: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 28), children: [
-            Text('Account', style: AppText.h(24)),
-            const SizedBox(height: 16),
-            AppCard(
-              color: AppColors.orangeSoft,
-              border: AppColors.orangeSoft,
-              onTap: () => context.push('/profile'),
-              child: Row(children: [
-                ClipOval(
-                  child: u.avatar.isEmpty
-                      ? Container(width: 56, height: 56, color: Colors.white, alignment: Alignment.center, child: Text(u.fullName.isEmpty ? '?' : u.fullName[0].toUpperCase(), style: AppText.h(22, color: AppColors.orange)))
-                      : NetImg(CdnPath.url(CdnPath.customerAvatar, u.avatar), width: 56, height: 56),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(u.fullName.isEmpty ? 'FixPapa customer' : u.fullName, style: AppText.h(17)),
-                    const SizedBox(height: 2),
-                    Text('+91 ${u.mobile}', style: AppText.b(13, color: AppColors.ink3)),
-                    if (u.firmName.isNotEmpty) Text(u.firmName, style: AppText.b(12.5, color: AppColors.ink3)),
+          child: ListView(padding: EdgeInsets.zero, children: [
+            // orange header: title + profile + Edit
+            Container(
+              padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 6, 16, 20),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(colors: [AppColors.orange, AppColors.orange2], begin: Alignment.topLeft, end: Alignment.bottomRight),
+              ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('Account', style: AppText.h(22, color: Colors.white, height: 27)),
+                const SizedBox(height: 16),
+                GestureDetector(
+                  onTap: () => context.push('/profile'),
+                  child: Row(children: [
+                    ClipOval(
+                      child: u.avatar.isEmpty
+                          ? Container(
+                              width: 52,
+                              height: 52,
+                              color: Colors.white,
+                              alignment: Alignment.center,
+                              child: Text(u.fullName.isEmpty ? '?' : u.fullName[0].toUpperCase(), style: AppText.h(20, color: AppColors.orange)),
+                            )
+                          : NetImg(CdnPath.url(CdnPath.customerAvatar, u.avatar), width: 52, height: 52),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(u.fullName.isEmpty ? 'FixPapa customer' : u.fullName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.h(17, color: Colors.white)),
+                        const SizedBox(height: 2),
+                        Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.b(12.5, color: Colors.white.withValues(alpha: .88))),
+                      ]),
+                    ),
+                    const SizedBox(width: 10),
+                    Container(
+                      height: 32,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: .2),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: Colors.white.withValues(alpha: .4)),
+                      ),
+                      child: Text('Edit', style: AppText.b(12.5, color: Colors.white, w: FontWeight.w600)),
+                    ),
                   ]),
                 ),
-                const AppIcon('edit', size: 18, color: AppColors.orange),
+              ]),
+            ),
+            // shortcuts
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+              decoration: const BoxDecoration(color: Colors.white, border: Border(bottom: BorderSide(color: AppColors.line))),
+              child: Row(children: [
+                for (final (icon, label, onTap) in shortcuts)
+                  Expanded(
+                    child: InkWell(
+                      onTap: onTap,
+                      borderRadius: BorderRadius.circular(12),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Column(children: [
+                          AppIcon(icon, size: 22, color: AppColors.ink3),
+                          const SizedBox(height: 6),
+                          Text(label, style: AppText.b(12, color: AppColors.ink2, w: FontWeight.w600)),
+                        ]),
+                      ),
+                    ),
+                  ),
               ]),
             ),
             for (final (title, rows) in groups) ...[
-              Padding(padding: const EdgeInsets.only(top: 22, bottom: 8), child: Text(title.toUpperCase(), style: AppText.b(12, color: AppColors.muted, w: FontWeight.w700).copyWith(letterSpacing: .5))),
-              AppCard(
-                padding: EdgeInsets.zero,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
+                child: Text(title, style: AppText.b(11.5, color: AppColors.muted, w: FontWeight.w700).copyWith(letterSpacing: .6)),
+              ),
+              Container(
+                decoration: const BoxDecoration(color: Colors.white, border: Border.symmetric(horizontal: BorderSide(color: AppColors.line))),
                 child: Column(children: [
                   for (var i = 0; i < rows.length; i++) _MenuRow(icon: rows[i].$1, label: rows[i].$2, onTap: rows[i].$3, divider: i > 0),
                 ]),
               ),
             ],
-            const SizedBox(height: 22),
-            AppButton('Logout', kind: BtnKind.outline, leading: 'logout', height: 50, onTap: _logout),
-            const SizedBox(height: 10),
-            Center(child: LinkText('Request account deletion', color: AppColors.red, size: 12.5, onTap: _deleteRequest)),
+            const SizedBox(height: 20),
+            Material(
+              color: Colors.white,
+              child: InkWell(
+                onTap: _logout,
+                child: Container(
+                  height: 52,
+                  decoration: const BoxDecoration(border: Border.symmetric(horizontal: BorderSide(color: AppColors.line))),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    const AppIcon('logout', size: 18, color: AppColors.red, stroke: 2),
+                    const SizedBox(width: 8),
+                    Text('Log out', style: AppText.b(14, color: AppColors.red, w: FontWeight.w600)),
+                  ]),
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Center(child: LinkText('Request account deletion', color: AppColors.muted, size: 12, onTap: _deleteRequest)),
+            const SizedBox(height: 24),
           ]),
         ),
       ),
@@ -113,6 +180,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   }
 }
 
+/// Plain menu row: grey icon, label, light chevron; divider starts after the icon.
 class _MenuRow extends StatelessWidget {
   const _MenuRow({required this.icon, required this.label, required this.onTap, this.divider = true});
   final String icon, label;
@@ -121,21 +189,23 @@ class _MenuRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => InkWell(
         onTap: onTap,
-        child: Container(
-          height: 56,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          decoration: BoxDecoration(border: divider ? const Border(top: BorderSide(color: AppColors.line)) : null),
+        child: SizedBox(
+          height: 52,
           child: Row(children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(color: AppColors.bg2, borderRadius: BorderRadius.circular(10)),
-              alignment: Alignment.center,
-              child: AppIcon(icon, size: 17, color: AppColors.ink2),
+            const SizedBox(width: 16),
+            AppIcon(icon, size: 19, color: AppColors.ink3),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Container(
+                height: 52,
+                padding: const EdgeInsets.only(right: 16),
+                decoration: BoxDecoration(border: divider ? const Border(top: BorderSide(color: AppColors.line)) : null),
+                child: Row(children: [
+                  Expanded(child: Text(label, style: AppText.b(14, color: AppColors.ink))),
+                  const AppIcon('right', size: 16, color: AppColors.line2, stroke: 2.2),
+                ]),
+              ),
             ),
-            const SizedBox(width: 12),
-            Expanded(child: Text(label, style: AppText.b(14, color: AppColors.ink, w: FontWeight.w600))),
-            const AppIcon('right', size: 16, color: AppColors.muted, stroke: 2.2),
           ]),
         ),
       );

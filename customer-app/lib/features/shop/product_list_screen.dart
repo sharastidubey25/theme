@@ -1,16 +1,22 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/network/api.dart';
 import '../../core/network/api_client.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/utils/enums.dart';
+import '../../core/utils/format.dart';
+import '../../shared/providers.dart';
 import '../../shared/widgets/kit.dart';
+import 'product_card.dart';
 import 'product_list_common.dart';
 
 /// RN ProductList: product/all-products with filters (product/all-product-filters), sort and paging.
+/// Design: design-html/30-product-list.html (generator: _generators/gen_product_list.py) — same look as Refurbished.
 class ProductListScreen extends ConsumerStatefulWidget {
   const ProductListScreen({super.key, this.title, this.type = '', this.category = '', this.brand = ''});
   final String? title;
@@ -19,12 +25,12 @@ class ProductListScreen extends ConsumerStatefulWidget {
   ConsumerState<ProductListScreen> createState() => _ProductListScreenState();
 }
 
-class _ProductListScreenState extends ConsumerState<ProductListScreen> {
+class _ProductListScreenState extends ConsumerState<ProductListScreen> with ShopActions {
   late final Map<String, String> filters = {'category': widget.category, 'brand': widget.brand, 'type': widget.type};
   String sortBy = 'newest';
   List<({String by, List<Map<String, dynamic>> values})> allFilters = [];
   final items = <Map<String, dynamic>>[];
-  int page = 1;
+  int page = 1, total = 0, _req = 0;
   bool hasNext = false, loading = true, more = false;
   String? error;
   final scroll = ScrollController();
@@ -33,7 +39,7 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
   void initState() {
     super.initState();
     scroll.addListener(() {
-      if (scroll.position.pixels > scroll.position.maxScrollExtent - 400 && hasNext && !more) _load(page + 1);
+      if (scroll.position.pixels > scroll.position.maxScrollExtent - 500 && hasNext && !more && !loading) _load(page + 1);
     });
     _loadFilters();
     _load(1);
@@ -48,6 +54,7 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
   }
 
   Future<void> _load(int p) async {
+    final req = ++_req;
     setState(() {
       if (p == 1) {
         loading = true;
@@ -73,16 +80,18 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
             ram: f['ram'] ?? '',
           );
       final d = r.map;
-      if (!mounted) return;
+      if (!mounted || req != _req) return;
+      final pg = d['paginator'] is Map ? d['paginator'] as Map : const {};
       setState(() {
         if (p == 1) items.clear();
         items.addAll(asList(d['items']));
         page = p;
-        hasNext = d['paginator'] is Map && d['paginator']['hasNextPage'] == true;
+        total = toInt(pg['totalItems']);
+        hasNext = pg['hasNextPage'] == true;
         loading = more = false;
       });
     } on ApiException catch (e) {
-      if (mounted) setState(() { loading = more = false; error = e.message; });
+      if (mounted && req == _req) setState(() { loading = more = false; error = e.message; });
     }
   }
 
@@ -140,29 +149,177 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
     _load(1);
   }
 
-  int get _activeFilters => filters.entries.where((e) => e.value.isNotEmpty && !(e.key == 'type' && e.value == widget.type) && !(e.key == 'category' && e.value == widget.category) && !(e.key == 'brand' && e.value == widget.brand)).length;
+  /// Filters the user picked in the sheet (not the ones the screen was opened with).
+  Map<String, String> get _picked => {
+        for (final e in filters.entries)
+          if (e.value.isNotEmpty && !(e.key == 'type' && e.value == widget.type) && !(e.key == 'category' && e.value == widget.category) && !(e.key == 'brand' && e.value == widget.brand))
+            e.key: e.value,
+      };
+
+  int get _activeFilters => _picked.length;
+
+  void _clearFilters() {
+    filters
+      ..clear()
+      ..addAll({'category': widget.category, 'brand': widget.brand, 'type': widget.type});
+    _load(1);
+  }
+
+  Future<void> _openSort() async {
+    final p = await pickFromSheet<(String, String)>(context, title: 'Sort by', items: sortOptions, labelOf: (s) => s.$2, search: false, selected: sortOptions.firstWhere((s) => s.$1 == sortBy));
+    if (p != null && p.$1 != sortBy) {
+      sortBy = p.$1;
+      _load(1);
+    }
+  }
+
+  Widget _link(String icon, String label, VoidCallback? onTap, {bool active = false}) => GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          AppIcon(icon, size: 14, color: active ? AppColors.orange : AppColors.ink2, stroke: 2),
+          const SizedBox(width: 5),
+          Text(label, style: AppText.b(12.5, color: active ? AppColors.orange : AppColors.ink2, w: FontWeight.w600)),
+        ]),
+      );
 
   @override
-  Widget build(BuildContext context) => PageFrame(
-        title: widget.title ?? (widget.brand.isNotEmpty ? widget.brand : (widget.category.isNotEmpty ? widget.category : 'All products')),
-        header: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 6),
-          child: Row(children: [
-            Expanded(
-              child: AppButton(_activeFilters > 0 ? 'Filters ($_activeFilters)' : 'Filter by', kind: BtnKind.outline, leading: 'filter', height: 42, onTap: allFilters.isEmpty ? null : _openFilters),
+  Widget build(BuildContext context) {
+    final title = widget.title ?? (widget.brand.isNotEmpty ? widget.brand : (widget.category.isNotEmpty ? widget.category : 'All products'));
+    final cartCount = (ref.watch(cartProvider).value ?? const []).length;
+    final count = loading ? 'Loading…' : '$total product${total == 1 ? '' : 's'}';
+    final picked = _picked.values.expand((v) => v.split(',')).where((v) => v.isNotEmpty).toList();
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: Colors.white,
+        body: RefreshIndicator(
+          color: AppColors.orange,
+          onRefresh: () => _load(1),
+          child: CustomScrollView(controller: scroll, slivers: [
+            SliverToBoxAdapter(child: _Header(title: title, sub: count, cartCount: cartCount)),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                child: Row(children: [
+                  Expanded(child: Text(count, style: AppText.b(12.5, color: AppColors.muted))),
+                  _link('filter', _activeFilters > 0 ? 'Filter ($_activeFilters)' : 'Filter', allFilters.isEmpty ? null : _openFilters, active: _activeFilters > 0),
+                  const SizedBox(width: 18),
+                  _link('sort', sortOptions.firstWhere((s) => s.$1 == sortBy).$2, _openSort),
+                ]),
+              ),
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: AppButton(sortOptions.firstWhere((s) => s.$1 == sortBy).$2, kind: BtnKind.outline, leading: 'sort', height: 42, onTap: () async {
-                final p = await pickFromSheet<(String, String)>(context, title: 'Sort by', items: sortOptions, labelOf: (s) => s.$2, search: false, selected: sortOptions.firstWhere((s) => s.$1 == sortBy));
-                if (p != null) {
-                  sortBy = p.$1;
-                  _load(1);
-                }
-              }),
-            ),
+            if (picked.isNotEmpty)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: Row(children: [
+                    Flexible(child: Text(picked.join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.b(12, color: AppColors.ink3))),
+                    const SizedBox(width: 10),
+                    GestureDetector(onTap: _clearFilters, child: Text('Clear', style: AppText.b(12, color: AppColors.orange, w: FontWeight.w700))),
+                  ]),
+                ),
+              ),
+            if (loading)
+              const SliverToBoxAdapter(child: SizedBox(height: 300, child: Loading(message: 'Loading products')))
+            else if (error != null)
+              SliverToBoxAdapter(child: SizedBox(height: 300, child: ErrorRetry(message: error!, onRetry: () => _load(1))))
+            else if (items.isEmpty)
+              const SliverToBoxAdapter(child: SizedBox(height: 300, child: EmptyState(icon: 'bag', title: 'No products found', message: 'Try changing the filters.')))
+            else
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                sliver: SliverLayoutBuilder(builder: (context, c) {
+                  final w = (c.crossAxisExtent - 14) / 2;
+                  return SliverGrid(
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 14, mainAxisSpacing: 22, mainAxisExtent: w * .87 + 116),
+                    delegate: SliverChildBuilderDelegate(
+                      (_, i) => ShopTile(
+                        p: items[i],
+                        cartBusy: busy.contains(items[i]['id']),
+                        onCart: () => addToCart(items[i]),
+                        onWish: () => toggleWish(items[i]),
+                      ),
+                      childCount: items.length,
+                    ),
+                  );
+                }),
+              ),
+            SliverToBoxAdapter(child: SizedBox(height: 24 + MediaQuery.paddingOf(context).bottom, child: more ? const Loading() : null)),
           ]),
         ),
-        body: ProductGrid(items: items, loading: loading, more: more, error: error, onRetry: () => _load(1), scroll: scroll, onRefresh: () => _load(1)),
+      ),
+    );
+  }
+}
+
+/// Orange header: back, title, product count, wishlist, cart, search.
+class _Header extends StatelessWidget {
+  const _Header({required this.title, required this.sub, required this.cartCount});
+  final String title, sub;
+  final int cartCount;
+
+  Widget _circ(String icon, VoidCallback onTap, {int badge = 0}) => GestureDetector(
+        onTap: onTap,
+        child: Stack(clipBehavior: Clip.none, children: [
+          Container(
+            width: 40,
+            height: 40,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+            child: AppIcon(icon, size: 20, color: AppColors.ink, stroke: icon == 'back' ? 2 : 1.9),
+          ),
+          if (badge > 0)
+            Positioned(
+              right: -2,
+              top: -2,
+              child: Container(
+                constraints: const BoxConstraints(minWidth: 18),
+                height: 18,
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: AppColors.ink, borderRadius: BorderRadius.circular(9), border: Border.all(color: Colors.white, width: 1.5)),
+                child: Text('$badge', style: AppText.b(10, color: Colors.white, w: FontWeight.w700)),
+              ),
+            ),
+        ]),
+      );
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 6, bottom: 16),
+        decoration: const BoxDecoration(gradient: LinearGradient(colors: [AppColors.orange, AppColors.orange2], begin: Alignment.topLeft, end: Alignment.bottomRight)),
+        child: Column(children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(children: [
+              _circ('back', () => context.canPop() ? context.pop() : context.go('/')),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.h(22, color: Colors.white, height: 27)),
+                  Text(sub, style: AppText.b(12.5, color: Colors.white.withValues(alpha: .88))),
+                ]),
+              ),
+              _circ('heart', () => context.push('/wishlist')),
+              const SizedBox(width: 12),
+              _circ('cart', () => context.push('/cart'), badge: cartCount),
+            ]),
+          ),
+          GestureDetector(
+            onTap: () => context.push('/search'),
+            child: Container(
+              margin: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+              height: 44,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
+              child: Row(children: [
+                const AppIcon('search', size: 18, color: AppColors.muted, stroke: 2),
+                const SizedBox(width: 10),
+                Text('Search laptops, printers…', style: AppText.b(14, color: AppColors.muted)),
+              ]),
+            ),
+          ),
+        ]),
       );
 }

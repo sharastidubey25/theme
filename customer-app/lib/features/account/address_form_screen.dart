@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -15,7 +16,7 @@ import '../../shared/widgets/kit.dart';
 import '../book_repair/booking_state.dart';
 import 'addresses_common.dart';
 
-// ============================================================== Address / branch form
+// ============================================================== Address / branch form — design-html/27-address-form.html (generator: _generators/gen_address_form.py)
 /// One form for: booking "Add new address" (design 08), Account → Add/Update address,
 /// Firm branches → Add/Update, Checkout → Add shipping/billing address or branch.
 class AddressFormScreen extends ConsumerStatefulWidget {
@@ -189,6 +190,56 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
     }
   }
 
+  /// Borderless input row: small grey label (+ counter) above the value, red error under it.
+  Widget _field(String label, TextEditingController c, String key,
+          {String hint = '', int? max, bool optional = false, TextInputType? keyboard, List<TextInputFormatter>? formatters, TextCapitalization caps = TextCapitalization.sentences}) =>
+      Padding(
+        padding: const EdgeInsets.fromLTRB(0, 10, 16, 11),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Text(label, style: AppText.b(11.5, color: AppColors.muted)),
+            if (optional) Text(' · optional', style: AppText.b(11.5, color: AppColors.line2)),
+            const Spacer(),
+            if (max != null) Text('${c.text.length}/$max', style: AppText.b(11, color: AppColors.muted)),
+          ]),
+          const SizedBox(height: 3),
+          TextField(
+            controller: c,
+            keyboardType: keyboard,
+            textCapitalization: caps,
+            inputFormatters: [if (max != null) LengthLimitingTextInputFormatter(max), ...?formatters],
+            cursorColor: AppColors.orange,
+            onChanged: (_) => setState(() => err.remove(key)),
+            style: AppText.b(15, color: AppColors.ink),
+            decoration: InputDecoration(
+              hintText: hint,
+              hintStyle: AppText.b(15, color: AppColors.line2),
+              isDense: true,
+              contentPadding: EdgeInsets.zero,
+              border: InputBorder.none,
+            ),
+          ),
+          if (err[key] != null) ...[const SizedBox(height: 3), Text(err[key]!, style: AppText.b(11.5, color: AppColors.red))],
+        ]),
+      );
+
+  /// Picker row: label, chosen value (or hint) and a chevron; opens a searchable sheet.
+  Widget _picker(String label, String value, String hint, String key, VoidCallback? onTap) => InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(0, 10, 16, 11),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(label, style: AppText.b(11.5, color: AppColors.muted)),
+            const SizedBox(height: 3),
+            Row(children: [
+              Expanded(child: Text(value.isEmpty ? hint : value, style: AppText.b(15, color: value.isEmpty ? AppColors.line2 : AppColors.ink))),
+              const AppIcon('down', size: 16, color: AppColors.muted, stroke: 2.2),
+            ]),
+            if (err[key] != null) ...[const SizedBox(height: 3), Text(err[key]!, style: AppText.b(11.5, color: AppColors.red))],
+          ]),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final states = ref.watch(statesProvider);
@@ -200,81 +251,151 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
         : _branch
             ? (_editing ? 'Update branch' : 'Add firm branch')
             : (_editing ? 'Update address' : (widget.returnToCheckout ? 'Add new address' : 'Add address'));
-    return PageFrame(
-      title: title,
-      footer: FootBar(child: AppButton(widget.forBooking ? 'Save address' : (_editing ? 'Save changes' : (_branch ? 'Add branch' : 'Add address')), icon: 'check', loading: busy, onTap: _save)),
-      body: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 24), children: [
-        // `.loc` — use current location
-        Material(
-          color: AppColors.orangeSoft,
-          borderRadius: BorderRadius.circular(16),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(16),
-            onTap: locating ? null : _locate,
-            child: Container(
-              height: 56,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: Row(children: [
-                locating
-                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.2))
-                    : const AppIcon('locate', size: 20, color: AppColors.orange, stroke: 2),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('Use my current location', style: AppText.b(14, color: AppColors.orange, w: FontWeight.w700)),
-                    Text(formatted.isNotEmpty ? formatted : 'Fills the address for you', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.b(11.5, color: AppColors.ink3)),
-                  ]),
+    final sub = widget.forBooking
+        ? 'Where should the engineer come?'
+        : _branch
+            ? 'Firm branches'
+            : widget.returnToCheckout
+                ? 'For this order'
+                : 'Saved for faster bookings';
+    final stateList = states.value ?? const <Map<String, dynamic>>[];
+    final cityList = cities.value ?? const <Map<String, dynamic>>[];
+    final stateName = '${stateList.where((x) => '${x['id']}' == '$stateID').firstOrNull?['state_name'] ?? ''}';
+    final cityName = '${cityList.where((x) => '${x['id']}' == '$cityID').firstOrNull?['city_name'] ?? ''}';
+    final rows = <Widget>[
+      if (_branch) _field('Firm name', firm, 'firm', hint: 'Enter your firm name', caps: TextCapitalization.words),
+      _field('Full address', address, 'address', hint: 'Apt, building, area', max: 36),
+      _field('Landmark / street', street, 'street', hint: 'e.g. Near City Mall', max: 36, optional: true),
+      _picker('State', stateName, states.isLoading ? 'Loading…' : 'Select state', 'state', stateList.isEmpty ? null : () async {
+        final p = await pickFromSheet<Map<String, dynamic>>(context, title: 'Select state', items: stateList, labelOf: (x) => '${x['state_name']}');
+        if (p != null && '${p['id']}' != '$stateID') {
+          setState(() {
+            stateID = p['id'];
+            cityID = 0;
+            err.remove('state');
+          });
+        }
+      }),
+      _picker('City', cityName, toInt(stateID) == 0 ? 'Select a state first' : (cities.isLoading ? 'Loading…' : 'Select city'), 'city', cityList.isEmpty ? null : () async {
+        final p = await pickFromSheet<Map<String, dynamic>>(context, title: 'Select city', items: cityList, labelOf: (x) => '${x['city_name']}');
+        if (p != null) {
+          setState(() {
+            cityID = p['id'];
+            err.remove('city');
+          });
+        }
+      }),
+      _field('Pincode', pincode, 'pincode', hint: '6-digit pincode', keyboard: TextInputType.number, formatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)]),
+    ];
+    Widget block(List<Widget> children) => Container(
+          decoration: const BoxDecoration(color: Colors.white, border: Border.symmetric(horizontal: BorderSide(color: AppColors.line))),
+          child: Column(children: [
+            for (final (n, r) in children.indexed)
+              Container(
+                margin: const EdgeInsets.only(left: 16),
+                decoration: BoxDecoration(border: n > 0 ? const Border(top: BorderSide(color: AppColors.line)) : null),
+                child: r,
+              ),
+          ]),
+        );
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: AppColors.bg2,
+        body: Column(children: [
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 6, 16, 18),
+            decoration: const BoxDecoration(gradient: LinearGradient(colors: [AppColors.orange, AppColors.orange2], begin: Alignment.topLeft, end: Alignment.bottomRight)),
+            child: Row(children: [
+              GestureDetector(
+                onTap: () => context.pop(),
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  alignment: Alignment.center,
+                  decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                  child: const AppIcon('back', size: 20, color: AppColors.ink, stroke: 2),
                 ),
-              ]),
-            ),
-          ),
-        ),
-        if (_branch) ...[
-          const FieldLabel('Firm name', top: 14),
-          AppField(controller: firm, hint: 'Enter your firm name', error: err['firm'], onChanged: (_) => setState(() => err.remove('firm'))),
-        ],
-        const FieldLabel('Full address', trailing: 'Apt, building, area', top: 14),
-        AppField(controller: address, hint: 'Apt, Building, Area', maxLength: 36, counter: true, error: err['address'], onChanged: (_) => setState(() => err.remove('address'))),
-        const FieldLabel('Landmark / street', optional: true, top: 14),
-        AppField(controller: street, hint: 'e.g. Near City Mall', maxLength: 36),
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const FieldLabel('State', top: 14),
-              SelectField<Map<String, dynamic>>(
-                items: states.value ?? const [],
-                labelOf: (s) => '${s['state_name']}',
-                valueOf: (s) => s['id'],
-                value: stateID,
-                hint: states.isLoading ? 'Loading…' : 'Select state',
-                error: err['state'],
-                onChanged: (s) => setState(() { stateID = s['id']; cityID = 0; err.remove('state'); }),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(title, style: AppText.h(22, color: Colors.white, height: 27)),
+                  Text(sub, style: AppText.b(12.5, color: Colors.white.withValues(alpha: .88))),
+                ]),
               ),
             ]),
           ),
-          const SizedBox(width: 10),
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const FieldLabel('City', top: 14),
-              SelectField<Map<String, dynamic>>(
-                items: cities.value ?? const [],
-                labelOf: (c) => '${c['city_name']}',
-                valueOf: (c) => c['id'],
-                value: cityID,
-                hint: cities.isLoading ? 'Loading…' : 'Select city',
-                error: err['city'],
-                onChanged: (c) => setState(() { cityID = c['id']; err.remove('city'); }),
+            child: ListView(padding: const EdgeInsets.only(top: 12, bottom: 24), children: [
+              // use current location
+              Material(
+                color: Colors.white,
+                child: InkWell(
+                  onTap: locating ? null : _locate,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    decoration: const BoxDecoration(border: Border.symmetric(horizontal: BorderSide(color: AppColors.line))),
+                    child: Row(children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        alignment: Alignment.center,
+                        decoration: const BoxDecoration(color: AppColors.orangeSoft, shape: BoxShape.circle),
+                        child: locating
+                            ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.orange))
+                            : const AppIcon('locate', size: 18, color: AppColors.orange, stroke: 2),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(locating ? 'Finding your location…' : 'Use my current location', style: AppText.b(14, color: AppColors.orange, w: FontWeight.w700)),
+                          Text(formatted.isNotEmpty ? 'Location found · $formatted' : 'Fills the address for you',
+                              maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.b(12, color: AppColors.muted)),
+                        ]),
+                      ),
+                      const AppIcon('right', size: 16, color: AppColors.line2, stroke: 2.2),
+                    ]),
+                  ),
+                ),
               ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
+                child: Text('ADDRESS', style: AppText.b(11.5, color: AppColors.muted, w: FontWeight.w700).copyWith(letterSpacing: .6)),
+              ),
+              block(rows),
+              if (showDefault) ...[
+                const SizedBox(height: 16),
+                block([
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(0, 10, 10, 10),
+                    child: Row(children: [
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('Set as default address', style: AppText.b(14, color: AppColors.ink)),
+                          const SizedBox(height: 2),
+                          Text('Picked first next time you book or buy', style: AppText.b(12, color: AppColors.muted)),
+                        ]),
+                      ),
+                      Switch(
+                        value: isDefault,
+                        activeThumbColor: Colors.white,
+                        activeTrackColor: AppColors.orange,
+                        inactiveThumbColor: Colors.white,
+                        inactiveTrackColor: AppColors.line2,
+                        trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+                        onChanged: (v) => setState(() => isDefault = v),
+                      ),
+                    ]),
+                  ),
+                ]),
+              ],
             ]),
           ),
+          FootBar(child: AppButton(widget.forBooking ? 'Save address' : (_editing ? 'Save changes' : (_branch ? 'Add branch' : 'Add address')), icon: 'check', loading: busy, onTap: _save)),
         ]),
-        const FieldLabel('Pincode', top: 14),
-        AppField(controller: pincode, hint: 'Pincode', keyboard: TextInputType.number, digitsOnly: true, maxLength: 6, error: err['pincode'], onChanged: (_) => setState(() => err.remove('pincode'))),
-        if (showDefault) ...[
-          const SizedBox(height: 16),
-          ToggleRow(title: 'Set as default address', sub: 'Used first next time', value: isDefault, onChanged: (v) => setState(() => isDefault = v)),
-        ],
-      ]),
+      ),
     );
   }
 }

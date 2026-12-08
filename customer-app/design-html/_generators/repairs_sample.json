@@ -1,0 +1,30 @@
+{
+  "_note": "SAMPLE data shaped like service-call/all-service-calls + service-call/detail (both need a login, so no live capture). Field names match the API used in lib/features/bookings.",
+  "counts": {"pending": 2, "in_progress": 1, "completed": 5, "reopen_by_customer": 0, "cancelled": 1},
+  "list": [
+    {"id": 412, "service_call_number": "FPSC2612080412", "task_title": "Laptop not turning on", "status": "engineer_assigned", "created_at": 1796630400, "updated_at": 1796641200, "partner_full_name": "TechCare Solutions", "address": "B-42, Sector 62", "street": "Noida"},
+    {"id": 405, "service_call_number": "FPSC2612060405", "task_title": "Printer paper jam", "status": "pending", "created_at": 1796459400, "updated_at": 1796459400, "partner_full_name": null, "address": "Plot 7, Udyog Vihar Phase 4", "street": "Gurugram"},
+    {"id": 377, "service_call_number": "FPSC2611280377", "task_title": "Desktop running slow", "status": "payment_pending", "created_at": 1795771800, "updated_at": 1795858200, "partner_full_name": "TechCare Solutions", "address": "B-42, Sector 62", "street": "Noida"}
+  ],
+  "detail": {
+    "id": 412, "service_call_number": "FPSC2612080412", "task_title": "Laptop not turning on",
+    "task_description": "No power light when the charger is plugged in. Stopped working after a power cut.",
+    "status": "engineer_assigned", "service_otp": "4821",
+    "preferred_date": "2026-12-09", "preferred_time": "10:00AM - 12:00PM",
+    "engineer_preferred_date": "2026-12-09", "engineer_preferred_time": "11:00AM - 01:00PM",
+    "address": "B-42, Sector 62", "street": "Noida, Uttar Pradesh 201301",
+    "partner_full_name": "TechCare Solutions", "partner_unique_code": "FPP1023", "partner_id": 23,
+    "engineer_full_name": "Amit Kumar", "engineer_unique_code": "FPE2201", "engineer_id": 61, "engineer_average_ratings": 4.6, "engineer_total_experience": 6,
+    "total_amount": 1499, "total_discount": 200, "payment_status": "pending", "payment_method": "online",
+    "customer_call_type": "repair", "call_type": "onsite",
+    "created_at": 1796630400, "updated_at": 1796641200,
+    "service_call_items": [
+      {"id": 1, "product_category_name": "Laptop", "brand_name": "Dell", "description": "No power / not booting", "quantity": 1, "total_amount": 1499, "status": "engineer_assigned"}
+    ],
+    "service_call_logs": [
+      {"description": "Engineer assigned", "comment": "Amit Kumar will visit on 9 Dec, 11 AM – 1 PM", "created_at": 1796641200, "action_by_user_full_name": "TechCare Solutions", "action_by": "partner"},
+      {"description": "Accepted by partner", "comment": "", "created_at": 1796634000, "action_by_user_full_name": "TechCare Solutions", "action_by": "partner"},
+      {"description": "Ticket created", "comment": "", "created_at": 1796630400, "action_by_user_full_name": "You", "action_by": "customer"}
+    ]
+  }
+}

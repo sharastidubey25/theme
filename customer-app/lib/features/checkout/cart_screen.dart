@@ -312,7 +312,7 @@ class _Empty extends StatelessWidget {
           const SizedBox(height: 22),
           AppButton('Rent a device', leading: 'calendar', onTap: () => context.push('/rental')),
           const SizedBox(height: 10),
-          AppButton('Shop products', kind: BtnKind.outline, leading: 'bag', onTap: () => context.go('/shop')),
+          AppButton('Shop products', kind: BtnKind.outline, leading: 'bag', onTap: () => context.push('/products')),
         ]),
       );
 }

@@ -44,7 +44,6 @@ import '../features/shop/search_screen.dart';
 import '../features/rental/rental_screen.dart';
 import '../features/rental/rental_detail_screen.dart';
 import '../features/rental/rental_list_screen.dart';
-import '../features/shop/shop_screen.dart';
 import '../features/bookings/booking_detail_screen.dart';
 import '../features/bookings/bookings_screen.dart';
 import '../shared/widgets/main_shell.dart';
@@ -81,7 +80,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         branches: [
           StatefulShellBranch(routes: [GoRoute(path: '/', builder: (_, _) => const HomeScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: '/bookings', builder: (_, s) => TicketsScreen(initialStatus: s.uri.queryParameters['status']))]),
-          StatefulShellBranch(routes: [GoRoute(path: '/shop', builder: (_, _) => const ShopScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: '/account', builder: (_, _) => const AccountScreen())]),
         ],
       ),

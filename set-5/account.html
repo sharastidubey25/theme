@@ -24,7 +24,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css?v=15.6">
 <link rel="stylesheet" href="assets/css/inner.css?v=1.0">
-<link rel="stylesheet" href="assets/css/account.css?v=1.1">
+<link rel="stylesheet" href="assets/css/account.css?v=1.2">
+<link rel="stylesheet" href="assets/css/inventory.css?v=1.0">
 <link rel="stylesheet" href="assets/css/assistant.css?v=1.2">
 <script>document.documentElement.classList.add('js')</script>
 <script>try{var t=localStorage.getItem('fp-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -168,7 +169,7 @@
           <div class="mm-panes">
             <div class="mm-pane on" id="mm-services-0" role="tabpanel" aria-labelledby="mm-services-0-t"><a class="mm-card" href="repair.html"><b>Book a Repair</b><span>Laptops, desktops, printers and more, fixed with up to 3 years warranty.</span></a><a class="mm-card" href="repair.html"><b>Doorstep Pickup &amp; Drop</b><span>We collect the device from your home or office and bring it back fixed.</span></a><a class="mm-card" href="index.html#warranty"><b>Check Your Warranty</b><span>Enter your serial number to see your device’s warranty status.</span></a><a class="mm-card" href="service-centers.html"><b>Find Service Centers</b><span>Brand service centres across India for 100+ brands.</span></a></div>
             <div class="mm-pane" id="mm-services-1" role="tabpanel" aria-labelledby="mm-services-1-t" hidden><a class="mm-card" href="index.html#support"><b>Remote Technical Support</b><span>Talk to an expert and get it fixed on a call, from ₹5/min.</span></a><a class="mm-card" href="index.html#support"><b>24/7 Help</b><span>Experts online round the clock, no home visit needed.</span></a></div>
-            <div class="mm-pane" id="mm-services-2" role="tabpanel" aria-labelledby="mm-services-2-t" hidden><a class="mm-card" href="pulse.html"><b>Device Health</b><span>Check your device’s health and fix issues before they become repairs.</span></a><a class="mm-card" href="pulse.html"><b>FixPapa Pulse</b><span>Monitor, predict and prevent problems across your devices in real time.</span></a><a class="mm-card" href="care-pack.html"><b>Care Pack</b><span>Prepaid yearly care for one device: visits, cleaning and priority support.</span></a><a class="mm-card" href="extended-warranty.html"><b>Extended Hardware Warranty</b><span>Stay covered after the brand warranty ends: 3, 6 or 12 month plans.</span></a></div>
+            <div class="mm-pane" id="mm-services-2" role="tabpanel" aria-labelledby="mm-services-2-t" hidden><a class="mm-card" href="pulse.html"><b>Device Health</b><span>Check your device’s health and fix issues before they become repairs.</span></a><a class="mm-card" href="pulse.html"><b>FixPapa Pulse</b><span>Monitor, predict and prevent problems across your devices in real time.</span></a><a class="mm-card" href="care-pack.html"><b>Care Pack</b><span>Prepaid care for Windows laptops: service visits, remote support and cleaning.</span></a><a class="mm-card" href="extended-warranty.html"><b>Extended Hardware Warranty</b><span>Stay covered after the brand warranty ends: 6 or 12 month plans for Windows laptops.</span></a></div>
             <div class="mm-pane" id="mm-services-3" role="tabpanel" aria-labelledby="mm-services-3-t" hidden><a class="mm-card" href="sell-ewaste.html"><b>E-Waste Recycling</b><span>Sell old gadgets and get paid. Free doorstep pickup, data 100% wiped.</span></a></div>
           </div>
         </div>
@@ -233,6 +234,15 @@
   <symbol id="a-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></symbol>
   <symbol id="a-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
   <symbol id="a-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="a-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="a-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7 8.5L12 4l5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="a-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 4.5 5-4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="a-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="a-id" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16a3.4 3.4 0 0 1 6.4 0M14.5 10h3.5M14.5 13.5h3.5"/></symbol>
+  <symbol id="a-barcode" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6v12M7.5 6v12M10.5 6v12M14 6v12M16.5 6v12M20 6v12" /></symbol>
+  <symbol id="a-shield-v" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="a-bug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="8" width="10" height="12" rx="5"/><path d="M9 8a3 3 0 0 1 6 0M12 12v8M3 13h4M17 13h4M4 7l3 2M20 7l-3 2M4 19l3-2M20 19l-3-2"/></symbol>
+  <symbol id="a-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5L2.8 19.5h18.4z"/><path d="M12 10v4M12 17h.01"/></symbol>
 </svg>
 <section class="acc">
   <div class="container">
@@ -333,9 +343,26 @@
           <div class="acc-head"><div><h1>Service <span>tickets</span></h1><p>Every repair you book, with live status and engineer details.</p></div></div>
           <div class="acc-empty"><svg width="28" height="28"><use href="#a-ticket"/></svg><b>No service tickets</b><p>Book a repair and track it here from pickup to delivery.</p><a href="repair.html#book-now" class="btn btn--sm" data-ripple>Book a repair</a></div>
         </section>
-        <section class="acc-panel" id="p-inventory" data-title="Inventory" hidden>
-          <div class="acc-head"><div><h1>Device <span>inventory</span></h1><p>Track warranties, AMC and service history for all your devices.</p></div></div>
-          <div class="acc-empty"><svg width="28" height="28"><use href="#i-box"/></svg><b>No devices added</b><p>Add laptops, printers, CCTV and more to manage them in one place.</p><a href="pulse.html" class="btn btn--sm" data-ripple>Explore FixPapa Pulse</a></div>
+        <section class="acc-panel acc-panel--wide" id="p-inventory" data-title="Inventory" hidden>
+          <div class="acc-head">
+            <div><h1>Device <span>inventory</span></h1><p>Every device your team uses, with its user, warranty and antivirus status.</p></div>
+            <div class="inv-head-btns">
+              <button type="button" class="acc-edit" id="invUploadBtn"><svg width="16" height="16"><use href="#a-upload"/></svg>Upload inventory</button>
+              <button type="button" class="btn btn--sm" id="invAddBtn" data-ripple><svg width="16" height="16"><use href="#a-plus"/></svg>Add device</button>
+            </div>
+          </div>
+          <div class="inv-stats" id="invStats"></div>
+          <div class="inv-bar" id="invBar">
+            <label class="inv-search"><svg width="18" height="18"><use href="#i-search"/></svg><input type="search" id="invQ" placeholder="Search serial, brand, user or SKU" aria-label="Search inventory"></label>
+            <select id="invCat" aria-label="Filter by category"><option value="">All categories</option></select>
+            <select id="invWar" aria-label="Filter by warranty"><option value="">Any warranty</option><option value="active">Under warranty</option><option value="soon">Expiring in 30 days</option><option value="expired">Expired</option><option value="blocked">Blocked</option><option value="not_applicable">Not applicable</option></select>
+            <select id="invBranch" aria-label="Filter by branch" data-biz-only hidden><option value="">All branches</option></select>
+            <select id="invUser" aria-label="Filter by user" data-biz-only hidden><option value="">All users</option></select>
+          </div>
+          <div class="inv-chips" id="invChips" hidden></div>
+          <div class="inv-list" id="invList" aria-live="polite"></div>
+          <div class="acc-empty" id="invEmpty" hidden><svg width="28" height="28"><use href="#i-box"/></svg><b>No devices added</b><p>Add laptops, printers, CCTV and more to track warranty, antivirus and service in one place.</p><div class="inv-empty-btns"><button type="button" class="btn btn--sm" data-inv-add data-ripple>Add device</button><button type="button" class="btn btn--sm btn--ghost" data-inv-upload>Upload Excel</button></div></div>
+          <div class="acc-empty inv-none" id="invNone" hidden><svg width="28" height="28"><use href="#i-search"/></svg><b>No devices match</b><p>Try another search or clear the filters.</p><button type="button" class="btn btn--sm btn--ghost" id="invClear">Clear filters</button></div>
         </section>
         <section class="acc-panel" id="p-notifications" data-title="Notification" hidden>
           <div class="acc-head"><div><h1><span>Notifications</span></h1><p>Booking updates, warranty reminders and offers.</p></div></div>
@@ -362,6 +389,103 @@
     <h2 id="accDlgT">Log out?</h2>
     <p id="accDlgD">Are you sure you want to log out of your FixPapa account?</p>
     <div><button type="button" class="btn btn--ghost" data-no>Cancel</button><button type="button" class="btn acc-dlg-yes" id="accDlgYes">Log out</button></div>
+  </div>
+</div>
+<!-- inventory: add / edit device -->
+<div class="inv-dlg" id="invDlg" role="dialog" aria-modal="true" aria-labelledby="invDlgT" hidden>
+  <div class="inv-dlg-bd" data-inv-close></div>
+  <form class="inv-dlg-box" id="invForm" novalidate>
+    <header class="inv-dlg-hd">
+      <div><h2 id="invDlgT">Add device</h2><p id="invDlgS">Who uses it, what it is, and its warranty.</p></div>
+      <button type="button" class="inv-x" data-inv-close aria-label="Close"><svg width="18" height="18"><use href="#a-close"/></svg></button>
+    </header>
+    <div class="inv-dlg-body">
+      <!-- 1 · assigned to (main devices only) -->
+      <fieldset class="inv-sec" id="invSecUser">
+        <legend><i>1</i>Assigned to</legend>
+        <div class="inv-parent" id="invParent" hidden></div>
+        <div class="acc-grid" id="invUserF">
+          <label class="acc-f" data-biz-only hidden><span>Branch</span><i><svg width="18" height="18"><use href="#a-building"/></svg></i><select name="branch_id"><option value="">Select branch</option></select></label>
+          <label class="acc-f" data-biz-only hidden><span>Sub user <small>optional</small></span><i><svg width="18" height="18"><use href="#a-users"/></svg></i><select name="sub_customer_id"><option value="">Select user</option></select></label>
+          <label class="acc-f"><span>Full name</span><i><svg width="18" height="18"><use href="#i-user"/></svg></i><input name="device_user_full_name" maxlength="60" placeholder="Who uses this device"><em>Please enter the user's name.</em></label>
+          <label class="acc-f acc-f--tel"><span>Mobile <small>optional</small></span><i><svg width="18" height="18"><use href="#i-phone"/></svg></i><b>+91</b><input name="device_user_mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile"><em>Enter a valid 10-digit mobile number.</em></label>
+          <label class="acc-f"><span>Email <small>optional</small></span><i><svg width="18" height="18"><use href="#i-mail"/></svg></i><input name="device_user_email" type="email" maxlength="80" placeholder="name@company.com"><em>Please enter a valid email address.</em></label>
+          <label class="acc-f"><span>Designation <small>optional</small></span><i><svg width="18" height="18"><use href="#i-badge"/></svg></i><input name="device_user_designation" maxlength="40" placeholder="e.g. Accounts Manager"></label>
+          <label class="acc-f"><span>Employee ID <small>optional</small></span><i><svg width="18" height="18"><use href="#a-id"/></svg></i><input name="device_user_employee_id" maxlength="20" placeholder="e.g. EMP-104"></label>
+          <label class="acc-f"><span>Department / location <small>optional</small></span><i><svg width="18" height="18"><use href="#i-pin"/></svg></i><input name="department" maxlength="40" placeholder="e.g. Accounts, 2nd floor"></label>
+        </div>
+      </fieldset>
+      <!-- 2 · device -->
+      <fieldset class="inv-sec">
+        <legend><i>2</i>Device</legend>
+        <div class="acc-f"><span>Product category</span>
+          <div class="inv-cats" id="invCats" role="radiogroup" aria-label="Product category"></div>
+          <em>Please choose a category.</em>
+        </div>
+        <div class="acc-grid">
+          <label class="acc-f"><span>Brand</span><i><svg width="18" height="18"><use href="#i-tag"/></svg></i><select name="brand_name"><option value="">Select brand</option></select><em>Please choose a brand.</em></label>
+          <label class="acc-f" id="invBrandOther" hidden><span>Brand name</span><i><svg width="18" height="18"><use href="#i-tag"/></svg></i><input name="brand_other" maxlength="30" placeholder="Brand name"><em>Please enter the brand.</em></label>
+          <label class="acc-f"><span>Serial number</span><i><svg width="18" height="18"><use href="#a-barcode"/></svg></i><input name="serial_number" maxlength="40" placeholder="Printed on the label" style="text-transform:uppercase"><em>Please enter the serial number.</em></label>
+          <label class="acc-f"><span>SKU <small>auto</small></span><i><svg width="18" height="18"><use href="#i-box"/></svg></i><input name="sku" readonly tabindex="-1" class="inv-ro"></label>
+        </div>
+        <div class="acc-grid inv-specs" id="invSpecs"></div>
+      </fieldset>
+      <!-- 3 · warranty & protection -->
+      <fieldset class="inv-sec">
+        <legend><i>3</i>Warranty &amp; protection</legend>
+        <div class="acc-f"><span>Warranty status</span>
+          <div class="acc-seg inv-seg4" id="invWarSeg" role="radiogroup" aria-label="Warranty status">
+            <button type="button" role="radio" data-v="active">Active</button><button type="button" role="radio" data-v="expired">Expired</button><button type="button" role="radio" data-v="blocked">Blocked</button><button type="button" role="radio" data-v="not_applicable">Not applicable</button>
+          </div>
+        </div>
+        <div class="acc-grid" id="invDates">
+          <label class="acc-f"><span>Warranty start <small>optional</small></span><i><svg width="18" height="18"><use href="#i-calendar"/></svg></i><input name="warranty_start_on" type="date"></label>
+          <label class="acc-f"><span>Warranty end</span><i><svg width="18" height="18"><use href="#i-calendar"/></svg></i><input name="warranty_end_on" type="date"><em>End date must be after the start date.</em></label>
+        </div>
+        <div class="acc-f" id="invAvF"><span>Antivirus status</span>
+          <div class="acc-seg inv-seg4" id="invAvSeg" role="radiogroup" aria-label="Antivirus status">
+            <button type="button" role="radio" data-v="active">Active</button><button type="button" role="radio" data-v="expired">Expired</button><button type="button" role="radio" data-v="not_installed">Not installed</button><button type="button" role="radio" data-v="not_required">Not required</button>
+          </div>
+        </div>
+      </fieldset>
+    </div>
+    <footer class="inv-dlg-ft">
+      <button type="button" class="btn btn--ghost" data-inv-close>Cancel</button>
+      <button type="submit" class="btn" id="invSave" data-ripple>Add device</button>
+    </footer>
+  </form>
+</div>
+
+<!-- inventory: upload Excel -->
+<div class="inv-dlg" id="invUp" role="dialog" aria-modal="true" aria-labelledby="invUpT" hidden>
+  <div class="inv-dlg-bd" data-inv-close></div>
+  <div class="inv-dlg-box inv-dlg-box--sm">
+    <header class="inv-dlg-hd">
+      <div><h2 id="invUpT">Upload inventory</h2><p>Add many devices at once from a spreadsheet.</p></div>
+      <button type="button" class="inv-x" data-inv-close aria-label="Close"><svg width="18" height="18"><use href="#a-close"/></svg></button>
+    </header>
+    <div class="inv-dlg-body">
+      <ol class="inv-steps">
+        <li><i>1</i><div><b>Download master data</b><small>Brand and product category names the sheet accepts.</small></div><button type="button" class="acc-btn-sm" id="invMaster"><svg width="15" height="15"><use href="#a-download"/></svg>Master data</button></li>
+        <li><i>2</i><div><b>Download the format</b><small>Fill one row per device. Rows with the same user become one system.</small></div><button type="button" class="acc-btn-sm" id="invFormat"><svg width="15" height="15"><use href="#a-download"/></svg>Format</button></li>
+        <li><i>3</i><div><b>Upload the filled sheet</b><small>Excel (.xlsx) or CSV, up to 5 MB.</small></div></li>
+      </ol>
+      <div class="acc-grid" data-biz-only hidden>
+        <label class="acc-f"><span>Branch</span><i><svg width="18" height="18"><use href="#a-building"/></svg></i><select id="invUpBranch"><option value="">Select branch</option></select></label>
+        <label class="acc-f"><span>Sub user <small>optional</small></span><i><svg width="18" height="18"><use href="#a-users"/></svg></i><select id="invUpUser"><option value="">Select user</option></select></label>
+      </div>
+      <label class="inv-drop" id="invDrop">
+        <input type="file" id="invFile" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv">
+        <svg width="30" height="30"><use href="#a-upload"/></svg>
+        <b id="invDropT">Drop your file here or <u>browse</u></b>
+        <small id="invDropS">.xlsx or .csv</small>
+      </label>
+      <p class="inv-up-msg" id="invUpMsg" role="alert" hidden></p>
+    </div>
+    <footer class="inv-dlg-ft">
+      <button type="button" class="btn btn--ghost" data-inv-close>Close</button>
+      <button type="button" class="btn" id="invUpGo" disabled data-ripple>Upload</button>
+    </footer>
   </div>
 </div>
 <div class="acc-toast" id="accToast" role="status" aria-live="polite" hidden></div>
@@ -418,7 +542,8 @@
 
 <button class="to-top" id="toTop" aria-label="Back to top"><svg width="20" height="20"><use href="#i-up"/></svg></button>
 <script src="assets/js/inner.js?v=1.2"></script>
-<script src="assets/js/account.js?v=1.1"></script>
+<script src="assets/js/account.js?v=1.2"></script>
+<script src="assets/js/inventory.js?v=1.0"></script>
 <!-- FixPapa Assistant (see assets/js/assistant/README.md) -->
 <script src="assets/js/cart.js?v=1.2"></script>
 <script src="assets/js/megamenu.js?v=1.0"></script>

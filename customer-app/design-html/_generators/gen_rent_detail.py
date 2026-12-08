@@ -86,16 +86,14 @@ model = row.get("model") or row.get("series") or ""
 gal = [x for x in p["product_gallery"] if not x.lower().endswith(".avif")]
 photo = img(CDN + "product_gallery/" + quote(gal[0] if gal else "default_image.png"), 600)
 
-# key tiles — computers: processor / RAM / storage / model; printers & projectors use their own fields
-TILES = [("chip", "Processor", clean(p["processor"])), ("bolt", "RAM", clean(p["ram"])),
-         ("box", "Storage", clean(p["storage"])), ("tag", "Model", model)]
-tiles = "".join(f'<div class="kt"><div class="kt__ic">{ic(i, 18, OR, 2)}</div><div class="kt__l">{l}</div><div class="kt__v">{e(v)}</div></div>'
-                for i, l, v in TILES if v)
+# spec line — same fields as _specLine in rental_detail_screen.dart (first 4 present)
+SPEC = [clean(p.get(k)) for k in ("processor", "ram", "storage", "printer_type", "printer_technology", "projector_type", "port")] + [model]
+spec_line = " · ".join([x for x in SPEC if x and x.lower() != title.lower()][:4])  # title not repeated
 SHOWN = 6
-spec_rows = "".join(f'<div class="sr"><div class="sr__k">{e(k)}</div><div class="sr__v">{e(v)}</div></div>' for k, v in rows[:SHOWN])
-PERKS = [("calendar", "Monthly plan", "Pay month by month"), ("truck", "Delivered &amp; set up", "At home or office"),
-         ("office", "Home &amp; office use", "For personal or business work")]
-perks = "".join(f'<div class="pk"><div class="pk__ic">{ic(i, 18, OR, 2)}</div><div><div class="pk__t">{t}</div><div class="pk__s">{s}</div></div></div>' for i, t, s in PERKS)
+spec_rows = "".join(f'<div class="r"><span class="r__k">{e(k)}</span><span class="r__v">{e(v)}</span></div>' for k, v in rows[:SHOWN])
+PERKS = [("Monthly plan", "Pay month by month"), ("Delivered &amp; set up", "At home or office"), ("Home &amp; office use", "For personal or business work")]
+perks = "".join(f'<div class="r"><span class="ck">{ic("check", 15, INK3, 2.2)}</span><div class="r__b"><div class="r__t">{t}</div><div class="r__s">{s}</div></div></div>' for t, s in PERKS)
+price = inr(p["selling_price"])
 
 page = f"""<!doctype html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=390">
@@ -106,92 +104,66 @@ page = f"""<!doctype html><html><head><meta charset="utf-8">
 body {{ background:#E5E7EB; font-family:'Inter',sans-serif; color:{INK2}; -webkit-font-smoothing:antialiased; display:flex; justify-content:center; padding:24px 0; }}
 .screen {{ width:390px; background:#FFFFFF; display:flex; flex-direction:column; overflow:hidden; position:relative; }}
 .h {{ font-family:'Manrope',sans-serif; font-weight:800; color:{INK}; }}
-
-.gal {{ height:320px; background:{BG2}; position:relative; display:flex; align-items:center; justify-content:center; }}
-.gal img {{ width:250px; height:220px; object-fit:contain; mix-blend-mode:multiply; margin-top:24px; }}
+.gal {{ height:320px; background:{BG2}; position:relative; display:flex; align-items:center; justify-content:center; flex-shrink:0; }}
+.gal img {{ width:250px; height:210px; object-fit:contain; mix-blend-mode:multiply; margin-top:20px; }}
 .status {{ position:absolute; left:0; right:0; top:0; height:44px; padding:0 24px; display:flex; align-items:center; justify-content:space-between; font-weight:600; font-size:15px; color:{INK}; }}
 .bar {{ position:absolute; left:16px; right:16px; top:50px; display:flex; justify-content:space-between; }}
-.circ {{ width:40px; height:40px; border-radius:20px; background:#FFFFFF; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 10px rgba(11,18,32,.08); position:relative; }}
+.circ {{ width:40px; height:40px; border-radius:20px; background:#FFFFFF; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(11,18,32,.06); position:relative; }}
 .circ__n {{ position:absolute; right:-2px; top:-2px; min-width:18px; height:18px; padding:0 4px; border-radius:9px; background:{OR}; border:1.5px solid #FFFFFF; color:#FFFFFF; font-size:10px; font-weight:700; display:flex; align-items:center; justify-content:center; }}
-.rent {{ position:absolute; left:16px; bottom:36px; padding:3px 9px; border-radius:8px; background:#1A2540; color:#FFFFFF; font-size:11px; font-weight:800; letter-spacing:.4px; }}
-
-.sheet {{ margin-top:-20px; position:relative; border-radius:24px 24px 0 0; background:#FFFFFF; padding:20px 16px 0; display:flex; flex-direction:column; }}
-.br {{ font-size:12px; font-weight:600; color:{MUTED}; }}
-.ttl {{ margin-top:3px; font-size:21px; line-height:27px; }}
-.intro {{ margin-top:4px; font-size:13px; line-height:19px; color:{INK3}; }}
-.price {{ margin-top:12px; display:flex; align-items:baseline; gap:4px; }}
-.price__v {{ font-size:24px; color:{INK}; }}
+.tg {{ position:absolute; left:16px; bottom:16px; height:24px; padding:0 10px; border-radius:12px; background:#FFFFFF; font-size:11.5px; font-weight:600; color:{INK3}; display:flex; align-items:center; }}
+.sum {{ padding:18px 16px; border-bottom:1px solid {LINE}; display:flex; flex-direction:column; }}
+.meta {{ font-size:12.5px; color:{MUTED}; }}
+.ttl {{ margin-top:4px; font-size:21px; line-height:27px; }}
+.spl {{ margin-top:4px; font-size:13px; line-height:19px; color:{INK3}; }}
+.price {{ margin-top:14px; display:flex; align-items:baseline; gap:4px; }}
+.price__v {{ font-size:24px; }}
 .price__p {{ font-size:13px; color:{INK3}; }}
-
-.kts {{ margin-top:16px; display:flex; flex-wrap:wrap; gap:10px; }}
-.kt {{ width:173px; padding:12px; border-radius:14px; background:{BG2}; display:flex; flex-direction:column; }}
-.kt__ic {{ width:32px; height:32px; border-radius:10px; background:#FFFFFF; display:flex; align-items:center; justify-content:center; }}
-.kt__l {{ margin-top:8px; font-size:11px; font-weight:500; color:{MUTED}; }}
-.kt__v {{ margin-top:1px; font-size:13px; line-height:17px; font-weight:700; color:{INK}; }}
-
-.pks {{ margin-top:16px; padding:6px 14px; border-radius:16px; background:{OR_SOFT}; display:flex; flex-direction:column; }}
-.pk {{ padding:9px 0; display:flex; align-items:center; gap:12px; }}
-.pk + .pk {{ border-top:1px solid #FCD9BD; }}
-.pk__ic {{ width:34px; height:34px; border-radius:17px; background:#FFFFFF; display:flex; align-items:center; justify-content:center; flex-shrink:0; }}
-.pk__t {{ font-size:13px; font-weight:700; color:{INK}; }}
-.pk__s {{ font-size:11.5px; color:{INK3}; }}
-
-.sec {{ margin-top:22px; display:flex; align-items:flex-end; justify-content:space-between; }}
-.sec__t {{ font-size:17px; line-height:22px; }}
-.sec__n {{ font-size:12px; color:{INK3}; }}
-.specs {{ margin-top:10px; border:1px solid {LINE}; border-radius:16px; display:flex; flex-direction:column; overflow:hidden; }}
-.sr {{ padding:11px 14px; display:flex; gap:12px; }}
-.sr + .sr {{ border-top:1px solid {LINE}; }}
-.sr__k {{ width:120px; flex-shrink:0; font-size:12.5px; color:{INK3}; }}
-.sr__v {{ flex:1; font-size:12.5px; font-weight:600; color:{INK}; }}
-.more {{ height:44px; border-top:1px solid {LINE}; display:flex; align-items:center; justify-content:center; gap:4px; font-size:13px; font-weight:700; color:{OR}; }}
-
-.help {{ margin-top:20px; padding:14px; border-radius:18px; background:{INK}; display:flex; align-items:center; gap:12px; }}
-.help__ic {{ width:44px; height:44px; border-radius:22px; background:#1A2540; display:flex; align-items:center; justify-content:center; flex-shrink:0; }}
-.help__t {{ flex:1; display:flex; flex-direction:column; gap:3px; }}
-.help__h {{ font-family:'Manrope',sans-serif; font-weight:800; font-size:14px; color:#FFFFFF; }}
-.help__s {{ font-size:12px; color:#94A3B8; }}
-.help__go {{ width:34px; height:34px; border-radius:17px; background:{OR}; display:flex; align-items:center; justify-content:center; flex-shrink:0; }}
-.spacer {{ height:110px; }}
-
-.foot {{ position:absolute; left:0; right:0; bottom:0; padding:12px 16px 26px; background:#FFFFFF; border-top:1px solid {LINE}; display:flex; align-items:center; gap:14px; box-shadow:0 -6px 18px rgba(11,18,32,.06); }}
+.pmeta {{ margin-top:4px; font-size:12px; color:{MUTED}; }}
+.lb {{ padding:22px 16px 6px; font-size:11.5px; font-weight:700; letter-spacing:.6px; color:{MUTED}; }}
+.blk {{ display:flex; flex-direction:column; border-bottom:1px solid {LINE}; }}
+.r {{ margin-left:16px; padding:12px 16px 12px 0; display:flex; align-items:flex-start; gap:12px; font-size:13px; }}
+.r + .r {{ border-top:1px solid {LINE}; }}
+.r__k {{ width:130px; flex-shrink:0; color:{INK3}; }}
+.r__v {{ flex:1; font-weight:600; color:{INK}; }}
+.r__b {{ flex:1; display:flex; flex-direction:column; gap:1px; }}
+.r__t {{ font-size:13.5px; font-weight:600; color:{INK}; }}
+.r__s {{ font-size:12.5px; color:{MUTED}; }}
+.r__a {{ align-self:center; font-weight:700; color:{OR}; white-space:nowrap; }}
+.ck {{ margin-top:1px; }}
+.more {{ padding:12px 16px; font-size:13px; font-weight:700; color:{OR}; border-top:1px solid {LINE}; }}
+.about {{ padding:0 16px 14px; font-size:13px; line-height:20px; color:{INK2}; border-bottom:1px solid {LINE}; }}
+.spacer {{ height:100px; }}
+.foot {{ position:absolute; left:0; right:0; bottom:0; padding:12px 16px 26px; background:#FFFFFF; border-top:1px solid {LINE}; display:flex; align-items:center; gap:12px; }}
 .foot__p {{ display:flex; flex-direction:column; }}
 .foot__v {{ font-size:19px; line-height:24px; }}
-.foot__s {{ font-size:11.5px; color:{INK3}; }}
-.foot__btn {{ flex:1; height:50px; border-radius:16px; background:{OR}; color:#FFFFFF; font-size:15px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:8px; }}
+.foot__s {{ font-size:11.5px; color:{MUTED}; }}
+.foot__btn {{ flex:1; height:50px; border-radius:14px; background:{OR}; color:#FFFFFF; font-size:15px; font-weight:700; display:flex; align-items:center; justify-content:center; }}
 </style></head><body>
 <div class="screen">
   <div class="gal">
     <img src="{photo}" alt="">
     <div class="status"><span>9:41</span><span style="font-size:12px">●●● ▮</span></div>
     <div class="bar"><div class="circ">{ic("back", 20, INK, 2)}</div><div class="circ">{ic("cart", 20, INK, 1.9)}<div class="circ__n">1</div></div></div>
-    <div class="rent">FOR RENT</div>
+    <div class="tg">For rent</div>
   </div>
-  <div class="sheet">
-    <div class="br">{e(clean(p["brand"]))} · {e(p["category"])}</div>
+  <div class="sum">
+    <div class="meta">{e(clean(p["brand"]))} · {e(p["category"])}</div>
     <div class="h ttl">{e(title)}</div>
-    <div class="intro">{e(intro[0]) if intro else ""}</div>
-    <div class="price"><span class="h price__v">{inr(p["selling_price"])}</span><span class="price__p">/month</span></div>
-
-    <div class="kts">{tiles}</div>
-    <div class="pks">{perks}</div>
-
-    <div class="sec"><div class="h sec__t">Full specifications</div><div class="sec__n">{len(rows)} details</div></div>
-    <div class="specs">{spec_rows}<div class="more">Show all {len(rows)} {ic("down", 15, OR, 2.4)}</div></div>
-
-    <div class="help">
-      <div class="help__ic">{ic("headset", 22, OR, 1.8)}</div>
-      <div class="help__t"><div class="help__h">Need more units or another model?</div><div class="help__s">Tell us what you need — we'll arrange it</div></div>
-      <div class="help__go">{ic("arrow", 16, "#FFFFFF", 2.2)}</div>
-    </div>
-    <div class="spacer"></div>
+    <div class="spl">{e(spec_line)}</div>
+    <div class="price"><span class="h price__v">{price}</span><span class="price__p">/month</span></div>
+    <div class="pmeta">Delivered &amp; set up · Pay month by month</div>
   </div>
+  <div class="lb">RENTAL PLAN</div><div class="blk">{perks}</div>
+  <div class="lb">SPECIFICATIONS</div><div class="blk">{spec_rows}<div class="more">Show all {len(rows)}</div></div>
+  {f'<div class="lb">ABOUT</div><div class="about">{e(intro[0])}</div>' if intro else ''}
+  <div class="blk" style="margin-top:10px"><div class="r"><div class="r__b"><div class="r__t">Need more units or another model?</div><div class="r__s">Tell us what you need — we'll arrange it</div></div><span class="r__a">Talk to us ›</span></div></div>
+  <div class="spacer"></div>
   <div class="foot">
-    <div class="foot__p"><div class="h foot__v">{inr(p["selling_price"])}</div><div class="foot__s">per month</div></div>
-    <div class="foot__btn">{ic("cart", 19, "#FFFFFF", 2)}Add to cart</div>
+    <div class="foot__p"><div class="h foot__v">{price}</div><div class="foot__s">per month</div></div>
+    <div class="foot__btn">Add to cart</div>
   </div>
 </div>
 </body></html>"""
 
 open(OUT, "w").write(page)
-print("wrote", OUT, len(page) // 1024, "KB", "| rows", len(rows), "| intro", len(intro))
+print("wrote", OUT, len(page) // 1024, "KB", "| rows", len(rows), "| intro", len(intro), "| spec", spec_line)

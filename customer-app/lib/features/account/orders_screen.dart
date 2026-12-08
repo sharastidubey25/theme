@@ -1,7 +1,8 @@
-
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../core/network/api.dart';
 import '../../core/network/api_client.dart';
@@ -9,9 +10,10 @@ import '../../core/theme/tokens.dart';
 import '../../core/utils/enums.dart';
 import '../../core/utils/format.dart';
 import '../../shared/widgets/kit.dart';
+import '../shop/product_detail_screen.dart' show splitProductName;
 import 'orders_common.dart';
 
-// ============================================================== Orders
+// ============================================================== Orders — design-html/21-orders.html (generator: _generators/gen_orders.py)
 const _orderStatuses = [('pending', 'Pending'), ('in_progress', 'In Progress'), ('completed', 'Completed'), ('cancelled', 'Cancelled'), ('returned', 'Returned')];
 
 class OrdersScreen extends ConsumerStatefulWidget {
@@ -66,78 +68,184 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => PageFrame(
-        title: 'Orders',
-        header: SizedBox(
-          height: 60,
-          child: ListView.separated(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 10),
-            scrollDirection: Axis.horizontal,
-            itemCount: _orderStatuses.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 8),
-            itemBuilder: (_, i) {
-              final (id, l) = _orderStatuses[i];
-              final c = counts[id];
-              return PillChip(l, selected: status == id, count: c == null ? null : toInt(c), onTap: () {
-                status = id;
-                _load(1);
-              });
-            },
+  Widget build(BuildContext context) {
+    final top = MediaQuery.paddingOf(context).top;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: AppColors.bg2,
+        body: Column(children: [
+          // orange header
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.fromLTRB(16, top + 6, 16, 18),
+            decoration: const BoxDecoration(gradient: LinearGradient(colors: [AppColors.orange, AppColors.orange2], begin: Alignment.topLeft, end: Alignment.bottomRight)),
+            child: Row(children: [
+              GestureDetector(
+                onTap: () => context.canPop() ? context.pop() : context.go('/account'),
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  alignment: Alignment.center,
+                  decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                  child: const AppIcon('back', size: 20, color: AppColors.ink, stroke: 2),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('My orders', style: AppText.h(22, color: Colors.white, height: 27)),
+                  Text('Purchases, rentals & AMC plans', style: AppText.b(12.5, color: Colors.white.withValues(alpha: .88))),
+                ]),
+              ),
+            ]),
+          ),
+          // status tabs
+          Container(
+            height: 46,
+            decoration: const BoxDecoration(color: Colors.white, border: Border(bottom: BorderSide(color: AppColors.line))),
+            child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 8), children: [
+              for (final (id, l) in _orderStatuses)
+                InkWell(
+                  onTap: () {
+                    if (status == id) return;
+                    status = id;
+                    _load(1);
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(border: Border(bottom: BorderSide(color: status == id ? AppColors.orange : Colors.transparent, width: 2.5))),
+                    child: Row(children: [
+                      Text(l, style: AppText.b(13, color: status == id ? AppColors.orange : AppColors.ink3, w: status == id ? FontWeight.w700 : FontWeight.w600)),
+                      if (counts[id] != null) ...[
+                        const SizedBox(width: 5),
+                        Text('${toInt(counts[id])}', style: AppText.b(11.5, color: status == id ? AppColors.orange : AppColors.muted, w: FontWeight.w600)),
+                      ],
+                    ]),
+                  ),
+                ),
+            ]),
+          ),
+          Expanded(
+            child: loading
+                ? const Loading()
+                : error != null
+                    ? ErrorRetry(message: error!, onRetry: () => _load(1))
+                    : RefreshIndicator(
+                        color: AppColors.orange,
+                        onRefresh: () => _load(1),
+                        child: ListView(controller: scroll, physics: const AlwaysScrollableScrollPhysics(), padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom), children: [
+                          if (items.isEmpty)
+                            const SizedBox(height: 320, child: EmptyState(icon: 'bag', title: 'No orders here', message: 'Orders you place will appear here.'))
+                          else
+                            for (final o in items) _OrderCard(o: o),
+                          if (more) const Padding(padding: EdgeInsets.all(16), child: Loading()),
+                          GestureDetector(
+                            onTap: () => context.push('/support'),
+                            child: Container(
+                              margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.line)),
+                              child: Row(children: [
+                                Expanded(
+                                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                    Text('Problem with an order?', style: AppText.b(14, color: AppColors.ink, w: FontWeight.w600)),
+                                    Text('Returns, refunds or delivery', style: AppText.b(12.5, color: AppColors.muted)),
+                                  ]),
+                                ),
+                                Text('Chat with support ›', style: AppText.b(13, color: AppColors.orange, w: FontWeight.w700)),
+                              ]),
+                            ),
+                          ),
+                        ]),
+                      ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Status dot colour: red cancelled, green done, amber requests/returns, orange otherwise (no blue).
+Color orderTone(String s) {
+  if (s == 'cancelled') return AppColors.red;
+  if (const {'delivered', 'refunded', 'completed', 'exchanged'}.contains(s)) return AppColors.green;
+  if (s.contains('requested') || s.contains('initiated') || s == 'returned') return AppColors.amber;
+  return AppColors.orange;
+}
+
+/// Clean order card: dot + status · date, photo + first item / +N more / #number, divider, total + View order.
+class _OrderCard extends StatelessWidget {
+  const _OrderCard({required this.o});
+  final Map<String, dynamic> o;
+  @override
+  Widget build(BuildContext context) {
+    final products = asList(o['order_products']);
+    final type = '${o['order_type'] ?? ''}';
+    final info = products.isEmpty ? <String, dynamic>{} : jsonMap(products.first['full_product_info']);
+    final hasPhoto = products.isNotEmpty && toInt(products.first['rental_product_id']) == 0 && info.isNotEmpty;
+    final name = str(info['product_name'], '').isNotEmpty ? splitProductName(info['product_name']).$1 : (enumOrderTypeStatus[type] ?? 'Order');
+    final st = '${o['payment_status'] ?? ''}';
+    final day = fromUnix(o['created_at']);
+    final extra = products.length - 1;
+    void open() => context.push('/order?number=${o['order_number']}');
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: Material(
+        color: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: AppColors.line)),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: open,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const SizedBox(height: 12),
+              Row(children: [
+                Container(width: 7, height: 7, decoration: BoxDecoration(color: orderTone(st), shape: BoxShape.circle)),
+                const SizedBox(width: 7),
+                Expanded(child: Text(enumOrderStatus[st] ?? '-', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.b(12.5, color: AppColors.ink2, w: FontWeight.w600))),
+                if (day != null) Text(DateFormat('dd MMM').format(day), style: AppText.b(12, color: AppColors.muted)),
+              ]),
+              const SizedBox(height: 12),
+              Row(children: [
+                Container(
+                  width: 64,
+                  height: 64,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: AppColors.bg2, borderRadius: BorderRadius.circular(12)),
+                  child: hasPhoto
+                      ? NetImg(firstImage(info), width: 52, height: 52, fit: BoxFit.contain, bg: AppColors.bg2)
+                      : AppIcon(type == 'amc_plan' ? 'shield' : type == 'service_call' ? 'wrench' : 'bag', size: 26, color: AppColors.ink3),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.b(14.5, color: AppColors.ink, w: FontWeight.w600)),
+                    if (extra > 0) ...[
+                      const SizedBox(height: 3),
+                      Text('+$extra more item${extra > 1 ? 's' : ''}', style: AppText.b(12, color: AppColors.muted)),
+                    ],
+                    const SizedBox(height: 3),
+                    Text('#${str(o['order_number'])}', style: AppText.b(12, color: AppColors.muted)),
+                  ]),
+                ),
+              ]),
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.fromLTRB(0, 11, 0, 12),
+                decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.line))),
+                child: Row(children: [
+                  Expanded(child: Text(inr(o['order_amount'], decimals: false), style: AppText.h(15.5))),
+                  Text('View order ›', style: AppText.b(13, color: AppColors.orange, w: FontWeight.w700)),
+                ]),
+              ),
+            ]),
           ),
         ),
-        body: loading
-            ? const Loading()
-            : error != null
-                ? ErrorRetry(message: error!, onRetry: () => _load(1))
-                : RefreshIndicator(
-                    onRefresh: () => _load(1),
-                    child: items.isEmpty
-                        ? ListView(children: const [EmptyState(icon: 'bag', title: 'No orders here', message: 'Orders you place will appear here.')])
-                        : ListView.separated(
-                            controller: scroll,
-                            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-                            itemCount: items.length,
-                            separatorBuilder: (_, _) => const SizedBox(height: 12),
-                            itemBuilder: (_, i) {
-                              final o = items[i];
-                              final products = asList(o['order_products']);
-                              return AppCard(
-                                onTap: () => context.push('/order?number=${o['order_number']}'),
-                                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                  Row(children: [
-                                    Expanded(child: Text(str(o['order_number']), style: AppText.mono(13))),
-                                    StatusChip(enumOrderStatus['${o['payment_status'] ?? ''}'] ?? '-', color: enumOrderStatusColor['${o['payment_status']}'] ?? AppColors.ink3),
-                                  ]),
-                                  const SizedBox(height: 8),
-                                  for (final p in products.take(3))
-                                    Padding(
-                                      padding: const EdgeInsets.only(bottom: 6),
-                                      child: Row(children: [
-                                        if (toInt(p['rental_product_id']) == 0 && jsonMap(p['full_product_info']).isNotEmpty) ...[
-                                          NetImg(firstImage(jsonMap(p['full_product_info'])), width: 36, height: 36, radius: 8, fit: BoxFit.contain),
-                                          const SizedBox(width: 8),
-                                        ],
-                                        Expanded(
-                                          child: Text(
-                                            str(jsonMap(p['full_product_info'])['product_name'], enumOrderTypeStatus['${o['order_type']}'] ?? 'Order item'),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: AppText.b(13, color: AppColors.ink2),
-                                          ),
-                                        ),
-                                      ]),
-                                    ),
-                                  const Divider(height: 14),
-                                  KV('Placed on', dateTime(o['created_at'])),
-                                  KV('Order type', enumOrderTypeStatus['${o['order_type'] ?? ''}'] ?? '-', vColor: enumOrderTypeStatusColor['${o['order_type']}']),
-                                  KV('Payment mode', enumPaymentMethod['${o['payment_method'] ?? ''}'] ?? '-'),
-                                  KV('Total', inr(o['order_amount']), bold: true),
-                                  const SizedBox(height: 8),
-                                  AppButton('Track order', kind: BtnKind.dark, height: 40, icon: 'arrow', onTap: () => context.push('/order?number=${o['order_number']}')),
-                                ]),
-                              );
-                            },
-                          ),
-                  ),
-      );
+      ),
+    );
+  }
 }

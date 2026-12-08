@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/network/api.dart';
 import '../../core/network/api_client.dart';
@@ -9,6 +11,7 @@ import '../../shared/widgets/feedback.dart';
 import '../../shared/widgets/kit.dart';
 
 /// RN Notification (settings): email / WhatsApp / push / call per action type.
+/// Design: design-html/28-notifications.html (generator: _generators/gen_notifications.py).
 class NotificationSettingsScreen extends ConsumerStatefulWidget {
   const NotificationSettingsScreen({super.key});
   @override
@@ -59,28 +62,111 @@ class _NotificationSettingsScreenState extends ConsumerState<NotificationSetting
     }
   }
 
+  static const _channels = [
+    ('emailNotification', 'Email', 'mail'),
+    ('whatsAppNotification', 'WhatsApp', 'whatsapp'),
+    ('pushNotification', 'Push notifications', 'bell'),
+    ('callNotification', 'Phone call', 'phone'),
+  ];
+
+  /// One-line note under each action type label.
+  static const _notes = {
+    'OrderUpdates': 'Delivery, repair and payment updates',
+    'newProductAvailable': 'When new or refurbished devices arrive',
+    'DiscountSell': 'Offers and sale alerts',
+  };
+
   @override
-  Widget build(BuildContext context) => PageFrame(
-        title: 'Notification settings',
-        body: settings == null
-            ? (error != null ? ErrorRetry(message: error!, onRetry: _load) : const Loading())
-            : ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 24), children: [
-                for (final s in settings!) ...[
-                  AppCard(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(enumNotificationType['${s['notificationActionType'] ?? ''}'] ?? '${s['notificationActionType'] ?? ''}', style: AppText.h(15)),
-                      const SizedBox(height: 6),
-                      for (final (k, l, ic) in [('emailNotification', 'Emails', 'mail'), ('whatsAppNotification', 'WhatsApp', 'whatsapp'), ('pushNotification', 'Push to your device', 'bell'), ('callNotification', 'Inform via call', 'phone')])
-                        Row(children: [
-                          AppIcon(ic, size: 18, color: AppColors.ink3),
-                          const SizedBox(width: 10),
-                          Expanded(child: Text(l, style: AppText.b(13.5, color: AppColors.ink2, w: FontWeight.w500))),
-                          Switch(value: '${s[k]}' == '1', onChanged: (v) => _change(s, k, v)),
-                        ]),
-                    ]),
+  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light,
+        child: Scaffold(
+          backgroundColor: AppColors.bg2,
+          body: Column(children: [
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 6, 16, 18),
+              decoration: const BoxDecoration(gradient: LinearGradient(colors: [AppColors.orange, AppColors.orange2], begin: Alignment.topLeft, end: Alignment.bottomRight)),
+              child: Row(children: [
+                GestureDetector(
+                  onTap: () => context.canPop() ? context.pop() : context.go('/account'),
+                  child: Container(
+                    width: 40,
+                    height: 40,
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                    child: const AppIcon('back', size: 20, color: AppColors.ink, stroke: 2),
                   ),
-                  const SizedBox(height: 12),
-                ],
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('Notifications', style: AppText.h(22, color: Colors.white, height: 27)),
+                    Text('Choose how we reach you', style: AppText.b(12.5, color: Colors.white.withValues(alpha: .88))),
+                  ]),
+                ),
               ]),
+            ),
+            Expanded(
+              child: settings == null
+                  ? (error != null ? ErrorRetry(message: error!, onRetry: _load) : const Loading())
+                  : RefreshIndicator(
+                      color: AppColors.orange,
+                      onRefresh: _load,
+                      child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.only(bottom: 24), children: [
+                        if (settings!.isEmpty) const SizedBox(height: 300, child: EmptyState(icon: 'bell', title: 'Nothing to set up yet')),
+                        for (final s in settings!) ...[
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+                            child: Text(
+                              (enumNotificationType['${s['notificationActionType'] ?? ''}'] ?? '${s['notificationActionType'] ?? ''}').toUpperCase(),
+                              style: AppText.b(11.5, color: AppColors.muted, w: FontWeight.w700).copyWith(letterSpacing: .6),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
+                            child: Text(_notes['${s['notificationActionType'] ?? ''}'] ?? '', style: AppText.b(12, color: AppColors.muted)),
+                          ),
+                          Container(
+                            decoration: const BoxDecoration(color: Colors.white, border: Border.symmetric(horizontal: BorderSide(color: AppColors.line))),
+                            child: Column(children: [
+                              for (final (n, (k, l, icon)) in _channels.indexed)
+                                InkWell(
+                                  onTap: () => _change(s, k, '${s[k]}' != '1'),
+                                  child: SizedBox(
+                                    height: 50,
+                                    child: Row(children: [
+                                      const SizedBox(width: 16),
+                                      AppIcon(icon, size: 19, color: AppColors.ink3),
+                                      const SizedBox(width: 14),
+                                      Expanded(
+                                        child: Container(
+                                          height: 50,
+                                          padding: const EdgeInsets.only(right: 10),
+                                          decoration: BoxDecoration(border: n > 0 ? const Border(top: BorderSide(color: AppColors.line)) : null),
+                                          child: Row(children: [
+                                            Expanded(child: Text(l, style: AppText.b(14, color: AppColors.ink))),
+                                            Switch(
+                                              value: '${s[k]}' == '1',
+                                              activeThumbColor: Colors.white,
+                                              activeTrackColor: AppColors.orange,
+                                              inactiveThumbColor: Colors.white,
+                                              inactiveTrackColor: AppColors.line2,
+                                              trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+                                              onChanged: (v) => _change(s, k, v),
+                                            ),
+                                          ]),
+                                        ),
+                                      ),
+                                    ]),
+                                  ),
+                                ),
+                            ]),
+                          ),
+                        ],
+                      ]),
+                    ),
+            ),
+          ]),
+        ),
       );
 }

@@ -263,7 +263,7 @@ class _HeaderState extends ConsumerState<_Header> {
             ),
             const SizedBox(width: 10),
             GestureDetector(
-              onTap: () => user == null ? context.push('/login') : StatefulNavigationShell.maybeOf(context)?.goBranch(3),
+              onTap: () => user == null ? context.push('/login') : StatefulNavigationShell.maybeOf(context)?.goBranch(2),
               child: _circle(const AppIcon('user', size: 22, color: AppColors.ink, stroke: 2)),
             ),
           ]),

@@ -1,8 +1,13 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../shared/widgets/kit.dart';
+import '../../core/network/api.dart';
+import '../../core/network/api_client.dart';
+import '../../shared/providers.dart';
+import '../../shared/widgets/feedback.dart';
+import '../../shared/widgets/login_sheet.dart';
+
 import 'product_card.dart';
 
 const sortOptions = [
@@ -15,32 +20,56 @@ const sortOptions = [
   ('nameZtoA', 'Z to A'),
 ];
 
-class ProductGrid extends StatelessWidget {
-  const ProductGrid({super.key, required this.items, required this.loading, required this.more, required this.error, required this.onRetry, required this.scroll, required this.onRefresh, this.emptyTitle = 'No products found'});
-  final List<Map<String, dynamic>> items;
-  final bool loading, more;
-  final String? error;
-  final VoidCallback onRetry;
-  final ScrollController scroll;
-  final Future<void> Function() onRefresh;
-  final String emptyTitle;
-  @override
-  Widget build(BuildContext context) {
-    if (loading) return const Loading(message: 'Loading products');
-    if (error != null) return ErrorRetry(message: error!, onRetry: onRetry);
-    if (items.isEmpty) return EmptyState(icon: 'bag', title: emptyTitle, message: 'Try changing the filters.');
-    return RefreshIndicator(
-      onRefresh: onRefresh,
-      child: LayoutBuilder(builder: (context, c) {
-        final w = (c.maxWidth - 40 - 12) / 2;
-        return GridView.builder(
-          controller: scroll,
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 12, mainAxisSpacing: 18, mainAxisExtent: w + 112),
-          itemCount: items.length + (more ? 1 : 0),
-          itemBuilder: (_, i) => i >= items.length ? const Loading() : ProductCard(product: items[i], width: w),
-        );
-      }),
-    );
+/// Cart + wishlist actions for listing screens that show [ShopTile]s (Product list, Search).
+mixin ShopActions<T extends ConsumerStatefulWidget> on ConsumerState<T> {
+  final busy = <Object>{};
+
+  /// Re-read one product (cart_item / wishlist_item) after a cart or wishlist change.
+  Future<void> refreshItem(Map<String, dynamic> p) async {
+    try {
+      final d = (await ref.read(apiProvider).getProductDetail(productSlug: '${p['product_slug'] ?? ''}', productID: p['partnerProductID'] ?? '')).map;
+      final fresh = d['product'] is Map ? Map<String, dynamic>.from(d['product'] as Map) : d;
+      if (!mounted) return;
+      setState(() {
+        if (fresh.containsKey('cart_item')) p['cart_item'] = fresh['cart_item'];
+        if (fresh.containsKey('wishlist_item')) p['wishlist_item'] = fresh['wishlist_item'];
+      });
+    } catch (_) {}
+  }
+
+  Future<void> addToCart(Map<String, dynamic> p) async {
+    if (!await ensureLoggedIn(context, ref)) return;
+    setState(() => busy.add(p['id']));
+    try {
+      await ref.read(apiProvider).addOrUpdateCartItem(masterProductID: p['id'] ?? 0, productID: p['partnerProductID'] ?? 0, partnerID: p['partnerID'] ?? 0, quantity: 1);
+      if (mounted) toast(context, 'Product added to cart');
+      ref.invalidate(cartProvider);
+      p['cart_item'] = [{'product_id': p['partnerProductID']}];
+      await refreshItem(p);
+    } on ApiException catch (e) {
+      if (mounted) toast(context, e.message.isEmpty ? 'Unable to add the product. Please try again later!' : e.message, error: true);
+    }
+    if (mounted) setState(() => busy.remove(p['id']));
+  }
+
+  Future<void> toggleWish(Map<String, dynamic> p) async {
+    if (!await ensureLoggedIn(context, ref)) return;
+    final key = 'w${p['id']}';
+    if (busy.contains(key)) return;
+    final inWish = asList(p['wishlist_item']).isNotEmpty;
+    setState(() => busy.add(key));
+    try {
+      await ref.read(apiProvider).addOrUpdateWishlistItem(
+            wishlistID: asList(p['wishlist_item']).firstOrNull?['id'] ?? 0,
+            masterProductID: p['id'] ?? 0,
+            productID: p['partnerProductID'] ?? 0,
+            partnerID: p['partnerID'] ?? 0,
+          );
+      if (mounted) toast(context, inWish ? 'Product removed from wishlist' : 'Product added to wishlist');
+      await refreshItem(p);
+    } on ApiException catch (e) {
+      if (mounted) toast(context, e.message, error: true);
+    }
+    if (mounted) setState(() => busy.remove(key));
   }
 }

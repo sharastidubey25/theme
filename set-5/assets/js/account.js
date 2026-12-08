@@ -3,7 +3,8 @@
    "Edit profile", then validated and saved; firm/government accounts get a name field plus the Firm Branches and
    Sub Users menu items; partner code is optional; the photo uploads right away.
    Demo mode keeps the profile in localStorage ('fp-profile'). A backend plugs in through
-   window.FPAccountApi = { getProfile(), updateProfile(profile), updateAvatar(dataUrl), logout() } (all Promises). */
+   window.FPAccountApi = { getProfile(), updateProfile(profile), updateAvatar(dataUrl), logout() } (all Promises).
+   Every profile fill fires a 'fp:profile' document event (detail = profile); window.FPAccountToast(msg) is shared. */
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const form = $('#accForm'); if (!form) return;
@@ -22,7 +23,7 @@
   let saved = store.get(), editing = false;
 
   /* toast */
-  const toast = (msg) => { const t = $('#accToast'); t.textContent = msg; t.hidden = false; t.classList.remove('show'); void t.offsetWidth; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2600); };
+  const toast = window.FPAccountToast = (msg) => { const t = $('#accToast'); t.textContent = msg; t.hidden = false; t.classList.remove('show'); void t.offsetWidth; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2600); };
 
   /* avatar: photo, or initials on an orange disc */
   const initials = (n) => (n || 'G').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
@@ -52,6 +53,7 @@
     $('#accPhotoX').hidden = !p.avatar;
     drawAvatar(p);
     $('#accPartner').textContent = p.partnerName ? `Linked to ${p.partnerName}` : '';
+    document.dispatchEvent(new CustomEvent('fp:profile', { detail: p })); // inventory.js listens (branch / user filters)
   }
   function lock(on) {
     editing = !on;

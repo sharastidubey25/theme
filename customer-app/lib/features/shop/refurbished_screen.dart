@@ -8,7 +8,6 @@ import '../../core/network/api_client.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/utils/enums.dart';
 import '../../core/utils/format.dart';
-import '../../core/utils/pricing.dart';
 import '../../shared/providers.dart';
 import '../../shared/widgets/feedback.dart';
 import '../../shared/widgets/kit.dart';
@@ -239,42 +238,39 @@ class _RefurbishedScreenState extends ConsumerState<RefurbishedScreen> {
           child: CustomScrollView(controller: scroll, slivers: [
             SliverToBoxAdapter(child: _Header(cartCount: cartCount)),
             SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 20, 16, 14),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Shop by category', style: AppText.h(18, height: 24)),
-                  const SizedBox(height: 2),
-                  Text("Pick a device to see what's in stock", style: AppText.b(12.5, color: AppColors.ink3)),
-                ]),
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: SizedBox(
-                height: 114,
-                child: ListView.separated(
+              child: Container(
+                height: 46,
+                decoration: const BoxDecoration(color: Colors.white, border: Border(bottom: BorderSide(color: AppColors.line))),
+                child: ListView(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  itemCount: _refurbCats.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 10),
-                  itemBuilder: (_, i) => _CatTile(cat: _refurbCats[i], selected: _refurbCats[i].$2 == category, onTap: () => _pickCategory(_refurbCats[i].$2)),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  children: [
+                    for (final (label, name, _) in _refurbCats)
+                      InkWell(
+                        onTap: () => _pickCategory(name),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: name == category ? AppColors.orange : Colors.transparent, width: 2.5))),
+                          child: Text(label, style: AppText.b(13, color: name == category ? AppColors.orange : AppColors.ink3, w: name == category ? FontWeight.w700 : FontWeight.w600)),
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ),
             SliverToBoxAdapter(
-              child: Container(
-                margin: const EdgeInsets.fromLTRB(16, 6, 16, 0),
-                padding: const EdgeInsets.only(top: 16),
-                decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.line))),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
                 child: Row(children: [
                   Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(loading ? 'Loading…' : '$total product${total == 1 ? '' : 's'}', style: AppText.h(15)),
-                      Text(category.isEmpty ? 'All categories' : catLabel, style: AppText.b(11.5, color: AppColors.ink3)),
-                    ]),
+                    child: Text(loading ? 'Loading…' : '$total product${total == 1 ? '' : 's'}${category.isEmpty ? '' : ' · $catLabel'}',
+                        style: AppText.b(12.5, color: AppColors.muted)),
                   ),
-                  _Pill(icon: 'filter', label: _activeFilters > 0 ? 'Filter ($_activeFilters)' : 'Filter', active: _activeFilters > 0, onTap: allFilters.isEmpty ? null : _openFilters),
-                  const SizedBox(width: 8),
-                  _Pill(icon: 'sort', label: sortOptions.firstWhere((s) => s.$1 == sortBy).$2, trailingDown: true, onTap: _openSort),
+                  _Link(icon: 'filter', label: _activeFilters > 0 ? 'Filter ($_activeFilters)' : 'Filter', active: _activeFilters > 0, onTap: allFilters.isEmpty ? null : _openFilters),
+                  const SizedBox(width: 18),
+                  _Link(icon: 'sort', label: sortOptions.firstWhere((s) => s.$1 == sortBy).$2, onTap: _openSort),
                 ]),
               ),
             ),
@@ -288,11 +284,11 @@ class _RefurbishedScreenState extends ConsumerState<RefurbishedScreen> {
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
                 sliver: SliverLayoutBuilder(builder: (context, c) {
-                  final w = (c.crossAxisExtent - 12) / 2;
+                  final w = (c.crossAxisExtent - 14) / 2;
                   return SliverGrid(
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 12, mainAxisSpacing: 12, mainAxisExtent: w * .87 + 146),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 14, mainAxisSpacing: 22, mainAxisExtent: w * .87 + 116),
                     delegate: SliverChildBuilderDelegate(
-                      (_, i) => _RefurbCard(
+                      (_, i) => ShopTile(
                         p: items[i],
                         cartBusy: busy.contains(items[i]['id']),
                         onCart: () => _addToCart(items[i]),
@@ -311,7 +307,7 @@ class _RefurbishedScreenState extends ConsumerState<RefurbishedScreen> {
   }
 }
 
-/// `.hdr` — orange header: back, title, wishlist, cart, search, trust chips.
+/// `.hdr` — orange header: back, title, wishlist, cart, search.
 class _Header extends StatelessWidget {
   const _Header({required this.cartCount});
   final int cartCount;
@@ -322,7 +318,7 @@ class _Header extends StatelessWidget {
           Container(
             width: 40,
             height: 40,
-            decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle, boxShadow: [BoxShadow(color: Color(0x1F7A2E00), blurRadius: 10, offset: Offset(0, 3))]),
+            decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
             alignment: Alignment.center,
             child: AppIcon(icon, size: 20, color: AppColors.ink, stroke: icon == 'back' ? 2 : 1.9),
           ),
@@ -355,7 +351,7 @@ class _Header extends StatelessWidget {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('Refurbished', style: AppText.h(22, color: Colors.white, height: 27)),
-                  Text('Certified devices, like new', style: AppText.b(12.5, color: Colors.white.withValues(alpha: .88), w: FontWeight.w500)),
+                  Text('Quality tested · With warranty', style: AppText.b(12.5, color: Colors.white.withValues(alpha: .88), w: FontWeight.w500)),
                 ]),
               ),
               _circ('heart', () => context.push('/wishlist')),
@@ -367,223 +363,34 @@ class _Header extends StatelessWidget {
             onTap: () => context.push('/search'),
             child: Container(
               margin: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-              height: 46,
+              height: 44,
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(23), boxShadow: const [BoxShadow(color: Color(0x1F7A2E00), blurRadius: 14, offset: Offset(0, 4))]),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
               child: Row(children: [
-                const AppIcon('search', size: 19, color: AppColors.ink3, stroke: 2),
+                const AppIcon('search', size: 18, color: AppColors.muted, stroke: 2),
                 const SizedBox(width: 10),
-                Expanded(child: Text('Search refurbished laptops, desktops…', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.b(14, color: AppColors.ink3))),
+                Expanded(child: Text('Search refurbished laptops, desktops…', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.b(14, color: AppColors.muted))),
               ]),
             ),
-          ),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: Row(children: [
-              for (final (i, (icon, label)) in const [('check', 'Quality tested'), ('shield', 'With warranty'), ('tag', 'Up to 86% off')].indexed) ...[
-                if (i > 0) const SizedBox(width: 6),
-                Container(
-                  height: 28,
-                  padding: const EdgeInsets.symmetric(horizontal: 9),
-                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: .18), borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.white.withValues(alpha: .35))),
-                  child: Row(children: [
-                    AppIcon(icon, size: 13, color: Colors.white, stroke: 2.2),
-                    const SizedBox(width: 5),
-                    Text(label, style: AppText.b(11, color: Colors.white, w: FontWeight.w600)),
-                  ]),
-                ),
-              ],
-            ]),
           ),
         ]),
       );
 }
 
-/// `.ct` — category tile; "All" shows the four devices in a 2×2.
-class _CatTile extends StatelessWidget {
-  const _CatTile({required this.cat, required this.selected, required this.onTap});
-  final (String, String, String?) cat;
-  final bool selected;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) {
-    final art = cat.$3;
-    return GestureDetector(
-      onTap: onTap,
-      child: SizedBox(
-        width: 92,
-        child: Column(children: [
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            width: 92,
-            height: 84,
-            decoration: BoxDecoration(
-              color: selected ? AppColors.orangeSoft : AppColors.bg2,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: selected ? AppColors.orange : AppColors.bg2, width: 1.5),
-            ),
-            child: Stack(children: [
-              Center(
-                child: art != null
-                    ? DeviceArt(art, width: 58)
-                    : SizedBox(
-                        width: 60,
-                        child: Wrap(spacing: 4, runSpacing: 4, children: [
-                          for (final k in const ['laptop', 'desktop', 'printer', 'projector'])
-                            Container(
-                              width: 28,
-                              height: 24,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(6)),
-                              child: DeviceArt(k, width: 24),
-                            ),
-                        ]),
-                      ),
-              ),
-              if (selected)
-                Positioned(
-                  right: 6,
-                  top: 6,
-                  child: Container(
-                    width: 18,
-                    height: 18,
-                    alignment: Alignment.center,
-                    decoration: const BoxDecoration(color: AppColors.orange, shape: BoxShape.circle),
-                    child: const AppIcon('check', size: 11, color: Colors.white, stroke: 3),
-                  ),
-                ),
-            ]),
-          ),
-          const SizedBox(height: 8),
-          Text(cat.$1, style: AppText.b(13, color: selected ? AppColors.orange : AppColors.ink, w: selected ? FontWeight.w700 : FontWeight.w500)),
-        ]),
-      ),
-    );
-  }
-}
-
-/// `.pill` — Filter / Sort buttons.
-class _Pill extends StatelessWidget {
-  const _Pill({required this.icon, required this.label, this.onTap, this.active = false, this.trailingDown = false});
+/// Plain Filter / Sort text link.
+class _Link extends StatelessWidget {
+  const _Link({required this.icon, required this.label, this.onTap, this.active = false});
   final String icon, label;
   final VoidCallback? onTap;
-  final bool active, trailingDown;
+  final bool active;
   @override
   Widget build(BuildContext context) => GestureDetector(
         onTap: onTap,
-        child: Container(
-          height: 36,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: BoxDecoration(
-            color: active ? AppColors.orangeSoft : Colors.white,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: active ? AppColors.orange : AppColors.line),
-          ),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            AppIcon(icon, size: 15, color: active ? AppColors.orange : AppColors.ink, stroke: 2),
-            const SizedBox(width: 6),
-            Text(label, style: AppText.b(12.5, color: active ? AppColors.orange : AppColors.ink, w: FontWeight.w600)),
-            if (trailingDown) ...[const SizedBox(width: 4), const AppIcon('down', size: 14, color: AppColors.ink3, stroke: 2.2)],
-          ]),
-        ),
+        behavior: HitTestBehavior.opaque,
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          AppIcon(icon, size: 14, color: active ? AppColors.orange : AppColors.ink2, stroke: 2),
+          const SizedBox(width: 5),
+          Text(label, style: AppText.b(12.5, color: active ? AppColors.orange : AppColors.ink2, w: FontWeight.w600)),
+        ]),
       );
-}
-
-/// `.pc` — refurbished product card with wishlist heart and Add to cart / In cart.
-class _RefurbCard extends StatelessWidget {
-  const _RefurbCard({required this.p, required this.cartBusy, required this.onCart, required this.onWish});
-  final Map<String, dynamic> p;
-  final bool cartBusy;
-  final VoidCallback onCart, onWish;
-  @override
-  Widget build(BuildContext context) {
-    final price = OfferPrice.listing(p);
-    final name = str(p['product_name'], '').replaceAll(RegExp(r'\(\s*Refurbished\s*\)', caseSensitive: false), '').trim().replaceAll(RegExp(r'^"+|"+$'), '');
-    final rating = toNum(p['average_rating']);
-    final inCart = asList(p['cart_item']).isNotEmpty;
-    final inWish = asList(p['wishlist_item']).isNotEmpty;
-    return GestureDetector(
-      onTap: () => context.push(productRoute(p)),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.line),
-          boxShadow: const [BoxShadow(color: Color(0x0A0B1220), blurRadius: 12, offset: Offset(0, 4))],
-        ),
-        child: LayoutBuilder(builder: (context, c) {
-          final imgH = c.maxWidth * .87;
-          return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Container(
-              height: imgH,
-              decoration: BoxDecoration(color: AppColors.bg2, borderRadius: BorderRadius.circular(14)),
-              child: Stack(children: [
-                Center(child: NetImg(productImage(p), width: imgH * .78, height: imgH * .78, fit: BoxFit.contain, bg: AppColors.bg2)),
-                if (price.percent > 0) Positioned(left: 8, top: 8, child: Tag('${price.percent}% off', bg: Colors.white, fg: AppColors.green)),
-                Positioned(
-                  right: 8,
-                  top: 8,
-                  child: GestureDetector(
-                    onTap: onWish,
-                    child: Container(
-                      width: 30,
-                      height: 30,
-                      alignment: Alignment.center,
-                      decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                      child: AppIcon('heart', size: 16, color: inWish ? AppColors.orange : AppColors.ink3, fill: inWish ? AppColors.orange : null),
-                    ),
-                  ),
-                ),
-              ]),
-            ),
-            const SizedBox(height: 9),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: Row(children: [
-                Expanded(child: Text(str(p['brand_name'], ''), maxLines: 1, style: AppText.b(11, color: AppColors.muted, w: FontWeight.w500))),
-                if (rating > 0) ...[
-                  const AppIcon('star', size: 11, color: AppColors.orange, stroke: 0, fill: AppColors.orange),
-                  const SizedBox(width: 3),
-                  Text(rating.toStringAsFixed(1), style: AppText.b(11, color: AppColors.ink3, w: FontWeight.w600)),
-                ],
-              ]),
-            ),
-            const SizedBox(height: 3),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: SizedBox(height: 34, child: Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.b(13, color: AppColors.ink2, w: FontWeight.w500, height: 17))),
-            ),
-            const SizedBox(height: 6),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-                Text(inr(price.sellingPrice, decimals: false), style: AppText.h(16)),
-                const SizedBox(width: 6),
-                if (price.percent > 0)
-                  Flexible(child: Text(inr(price.costPrice, decimals: false), maxLines: 1, overflow: TextOverflow.clip, style: AppText.b(11.5, color: AppColors.muted, deco: TextDecoration.lineThrough))),
-              ]),
-            ),
-            const Spacer(),
-            GestureDetector(
-              onTap: cartBusy ? null : (inCart ? () => context.push('/cart') : onCart),
-              child: Container(
-                height: 34,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(color: inCart ? AppColors.greenSofter : AppColors.orangeSoft, borderRadius: BorderRadius.circular(12)),
-                child: cartBusy
-                    ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.orange))
-                    : Row(mainAxisSize: MainAxisSize.min, children: [
-                        AppIcon(inCart ? 'check' : 'cart', size: inCart ? 14 : 15, color: inCart ? AppColors.green : AppColors.orange, stroke: inCart ? 2.6 : 2),
-                        const SizedBox(width: 6),
-                        Text(inCart ? 'In cart' : 'Add to cart', style: AppText.b(12.5, color: inCart ? AppColors.green : AppColors.orange, w: FontWeight.w700)),
-                      ]),
-              ),
-            ),
-          ]);
-        }),
-      ),
-    );
-  }
 }

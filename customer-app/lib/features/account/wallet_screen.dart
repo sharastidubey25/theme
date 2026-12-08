@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../core/network/api.dart';
 import '../../core/network/api_client.dart';
@@ -11,6 +13,7 @@ import '../../core/utils/validation.dart';
 import '../../shared/widgets/kit.dart';
 import '../checkout/payment_status_screen.dart';
 
+/// Wallet — design-html/24-wallet.html (generator: _generators/gen_wallet.py).
 class WalletScreen extends ConsumerStatefulWidget {
   const WalletScreen({super.key});
   @override
@@ -62,34 +65,12 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
 
   /// Wallet.handleAddCredit → createOrder (orderType "wallet").
   Future<void> _addCredit() async {
-    final c = TextEditingController();
-    String? err;
     final amount = await showModalBottomSheet<num>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, set) => Padding(
-          padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(ctx).bottom),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Center(child: SheetHandle()),
-            Text('Add credit to wallet', style: AppText.h(19)),
-            const SizedBox(height: 4),
-            Text('Enter how much you want to add to the wallet', style: AppText.b(13, color: AppColors.ink3)),
-            const SizedBox(height: 14),
-            AppField(controller: c, hint: 'Enter amount', keyboard: TextInputType.number, digitsOnly: true, prefix: Text('₹  ', style: AppText.h(16)), error: err, autofocus: true),
-            const SizedBox(height: 10),
-            Wrap(spacing: 8, children: [for (final v in [100, 500, 1000, 2000]) PillChip('₹$v', onTap: () => set(() => c.text = '$v'))]),
-            const SizedBox(height: 16),
-            AppButton('Add credit', onTap: () {
-              final e = Validate.field(c.text, empty: 'Please enter cost') ?? (toNum(c.text) <= 0 ? 'Please enter cost' : null);
-              if (e != null) return set(() => err = e);
-              Navigator.pop(ctx, toNum(c.text));
-            }),
-          ]),
-        ),
-      ),
+      builder: (_) => const _AddMoneySheet(),
     );
     if (amount == null || !mounted) return;
     setState(() => paying = true);
@@ -114,73 +95,206 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
     // RN grouped transactions by local date.
     final groups = <String, List<Map<String, dynamic>>>{};
     for (final t in tx) {
-      groups.putIfAbsent(date(t['created_at']), () => []).add(t);
+      final d = fromUnix(t['created_at']);
+      groups.putIfAbsent(d == null ? '-' : DateFormat('dd MMM yyyy').format(d).toUpperCase(), () => []).add(t);
     }
-    return PageFrame(
-      title: 'Wallet',
-      footer: FootBar(child: AppButton('Add wallet credit', leading: 'plus', loading: paying, onTap: _addCredit)),
-      body: loading
-          ? const Loading()
-          : error != null
-              ? ErrorRetry(message: error!, onRetry: () => _load(1))
-              : RefreshIndicator(
-                  onRefresh: () => _load(1),
-                  child: ListView(controller: scroll, padding: const EdgeInsets.fromLTRB(20, 12, 20, 24), children: [
-                    Container(
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        gradient: const LinearGradient(colors: [AppColors.ink, Color(0xFF16254A)], begin: Alignment.topLeft, end: Alignment.bottomRight),
-                      ),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('Available FixPapa credit', style: AppText.b(13, color: AppColors.muted)),
-                        const SizedBox(height: 6),
-                        Text(inr(info['amount'] ?? 0), style: AppText.h(32, color: Colors.white)),
-                        const SizedBox(height: 14),
-                        Row(children: [
-                          for (final (i, t) in [('bolt', 'Instant checkout'), ('refresh', 'Faster refund'), ('gift', 'Other benefits')])
-                            Expanded(
-                              child: Row(children: [
-                                AppIcon(i, size: 15, color: AppColors.orange),
-                                const SizedBox(width: 5),
-                                Flexible(child: Text(t, style: AppText.b(11.5, color: Colors.white, w: FontWeight.w500))),
-                              ]),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: AppColors.bg2,
+        body: Column(children: [
+          _Header(balance: loading && info.isEmpty ? null : info['amount'] ?? 0),
+          Expanded(
+            child: loading
+                ? const Loading()
+                : error != null
+                    ? ErrorRetry(message: error!, onRetry: () => _load(1))
+                    : RefreshIndicator(
+                        color: AppColors.orange,
+                        onRefresh: () => _load(1),
+                        child: ListView(controller: scroll, physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.only(bottom: 24), children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+                            child: Text('TRANSACTIONS', style: AppText.b(11.5, color: AppColors.muted, w: FontWeight.w700).copyWith(letterSpacing: .6)),
+                          ),
+                          if (tx.isEmpty)
+                            const SizedBox(height: 260, child: EmptyState(icon: 'wallet', title: 'No transactions yet', message: 'Money you add, spend or get back appears here.')),
+                          for (final e in groups.entries) ...[
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+                              child: Text(e.key, style: AppText.b(11.5, color: AppColors.ink3, w: FontWeight.w600)),
                             ),
-                        ]),
-                      ]),
-                    ),
-                    const FieldLabel('Transactions', top: 22),
-                    if (tx.isEmpty) const EmptyState(icon: 'wallet', title: 'No transactions yet'),
-                    for (final e in groups.entries) ...[
-                      Padding(padding: const EdgeInsets.only(top: 8, bottom: 8), child: Text(e.key, style: AppText.b(12, color: AppColors.muted, w: FontWeight.w700))),
-                      for (final t in e.value)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: Row(children: [
                             Container(
-                              width: 40,
-                              height: 40,
-                              decoration: BoxDecoration(color: toNum(t['start_balance']) < toNum(t['end_balance']) ? AppColors.greenSoft : AppColors.redSoft, shape: BoxShape.circle),
-                              alignment: Alignment.center,
-                              child: AppIcon(toNum(t['start_balance']) < toNum(t['end_balance']) ? 'plus' : 'minus', size: 18, color: toNum(t['start_balance']) < toNum(t['end_balance']) ? AppColors.green : AppColors.red, stroke: 2.4),
+                              decoration: const BoxDecoration(color: Colors.white, border: Border.symmetric(horizontal: BorderSide(color: AppColors.line))),
+                              child: Column(children: [for (final (i, t) in e.value.indexed) _TxRow(t: t, divider: i > 0)]),
                             ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Text(str(t['description']), style: AppText.b(13.5, color: AppColors.ink, w: FontWeight.w600)),
-                                Text('Available credit ${inr(t['end_balance'])}', style: AppText.b(12, color: AppColors.muted)),
-                              ]),
-                            ),
-                            Text(
-                              '${toNum(t['start_balance']) < toNum(t['end_balance']) ? '+' : '−'}${inr((toNum(t['end_balance']) - toNum(t['start_balance'])).abs())}',
-                              style: AppText.b(13.5, color: toNum(t['start_balance']) < toNum(t['end_balance']) ? AppColors.green : AppColors.red, w: FontWeight.w700),
-                            ),
-                          ]),
-                        ),
-                    ],
-                    if (more) const Padding(padding: EdgeInsets.all(12), child: Loading()),
-                  ]),
+                          ],
+                          if (more) const Padding(padding: EdgeInsets.all(12), child: Loading()),
+                        ]),
+                      ),
+          ),
+          FootBar(child: AppButton('Add money', leading: 'plus', loading: paying, onTap: _addCredit)),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Orange header: back, "Wallet", available credit, benefits line.
+class _Header extends StatelessWidget {
+  const _Header({required this.balance});
+  final Object? balance;
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 6, 16, 22),
+        decoration: const BoxDecoration(gradient: LinearGradient(colors: [AppColors.orange, AppColors.orange2], begin: Alignment.topLeft, end: Alignment.bottomRight)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            GestureDetector(
+              onTap: () => context.canPop() ? context.pop() : context.go('/account'),
+              child: Container(
+                width: 40,
+                height: 40,
+                alignment: Alignment.center,
+                decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                child: const AppIcon('back', size: 20, color: AppColors.ink, stroke: 2),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Text('Wallet', style: AppText.h(22, color: Colors.white, height: 27)),
+          ]),
+          const SizedBox(height: 20),
+          Text('Available credit', style: AppText.b(12.5, color: Colors.white.withValues(alpha: .88))),
+          const SizedBox(height: 2),
+          Text(balance == null ? '—' : inr(balance), style: AppText.h(34, color: Colors.white, height: 42)),
+          const SizedBox(height: 4),
+          Text('Instant checkout · Faster refunds · Extra benefits', style: AppText.b(12, color: Colors.white.withValues(alpha: .88))),
+        ]),
+      );
+}
+
+/// Transaction row: grey +/− circle, description, "Balance ₹x · time", amount (green credit / ink debit).
+class _TxRow extends StatelessWidget {
+  const _TxRow({required this.t, required this.divider});
+  final Map<String, dynamic> t;
+  final bool divider;
+  @override
+  Widget build(BuildContext context) {
+    final start = toNum(t['start_balance']), end = toNum(t['end_balance']);
+    final up = start < end;
+    final at = fromUnix(t['created_at']);
+    return Row(children: [
+      const SizedBox(width: 16),
+      Container(
+        width: 34,
+        height: 34,
+        alignment: Alignment.center,
+        decoration: const BoxDecoration(color: AppColors.bg2, shape: BoxShape.circle),
+        child: AppIcon(up ? 'plus' : 'minus', size: 16, color: AppColors.ink3, stroke: 2.2),
+      ),
+      const SizedBox(width: 14),
+      Expanded(
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(0, 13, 16, 13),
+          decoration: BoxDecoration(border: divider ? const Border(top: BorderSide(color: AppColors.line)) : null),
+          child: Row(children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(str(t['description']), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.b(13.5, color: AppColors.ink, w: FontWeight.w600)),
+                const SizedBox(height: 2),
+                Text(['Balance ${inr(end, decimals: false)}', if (at != null) DateFormat('hh:mm a').format(at)].join(' · '), style: AppText.b(12, color: AppColors.muted)),
+              ]),
+            ),
+            const SizedBox(width: 10),
+            Text('${up ? '+' : '−'}${inr((end - start).abs(), decimals: false)}', style: AppText.b(14, color: up ? AppColors.green : AppColors.ink, w: FontWeight.w700)),
+          ]),
+        ),
+      ),
+    ]);
+  }
+}
+
+/// Add money sheet: big amount field (orange underline), quick amounts, "Add ₹X".
+class _AddMoneySheet extends StatefulWidget {
+  const _AddMoneySheet();
+  @override
+  State<_AddMoneySheet> createState() => _AddMoneySheetState();
+}
+
+class _AddMoneySheetState extends State<_AddMoneySheet> {
+  final c = TextEditingController();
+  String? err;
+
+  @override
+  void dispose() {
+    c.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final e = Validate.field(c.text, empty: 'Please enter an amount') ?? (toNum(c.text) <= 0 ? 'Please enter an amount' : null);
+    if (e != null) return setState(() => err = e);
+    Navigator.pop(context, toNum(c.text));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final amt = toNum(c.text);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom + MediaQuery.paddingOf(context).bottom),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Center(child: SheetHandle()),
+        Text('Add money', style: AppText.h(19)),
+        const SizedBox(height: 4),
+        Text('Money is added instantly and can be used at checkout.', style: AppText.b(13, color: AppColors.muted)),
+        const SizedBox(height: 16),
+        TextField(
+          controller: c,
+          autofocus: true,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
+          onChanged: (_) => setState(() => err = null),
+          onSubmitted: (_) => _submit(),
+          style: AppText.h(34, height: 42),
+          cursorColor: AppColors.orange,
+          decoration: InputDecoration(
+            hintText: '0',
+            hintStyle: AppText.h(34, color: AppColors.line2, height: 42),
+            prefixIcon: Padding(padding: const EdgeInsets.only(right: 6, top: 6), child: Text('₹', style: AppText.b(22, color: AppColors.ink3, w: FontWeight.w600))),
+            prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
+            errorText: err,
+            isDense: true,
+            contentPadding: const EdgeInsets.only(bottom: 8),
+            enabledBorder: const UnderlineInputBorder(borderSide: BorderSide(color: AppColors.orange, width: 2)),
+            focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: AppColors.orange, width: 2)),
+            errorBorder: const UnderlineInputBorder(borderSide: BorderSide(color: AppColors.red, width: 2)),
+            focusedErrorBorder: const UnderlineInputBorder(borderSide: BorderSide(color: AppColors.red, width: 2)),
+          ),
+        ),
+        const SizedBox(height: 16),
+        Row(children: [
+          for (final (i, v) in const [100, 500, 1000, 2000].indexed) ...[
+            if (i > 0) const SizedBox(width: 8),
+            Expanded(
+              child: GestureDetector(
+                onTap: () => setState(() {
+                  c.text = '$v';
+                  err = null;
+                }),
+                child: Container(
+                  height: 38,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: amt == v ? AppColors.orange : AppColors.line)),
+                  child: Text(inr(v, decimals: false), style: AppText.b(13, color: amt == v ? AppColors.orange : AppColors.ink2, w: FontWeight.w600)),
                 ),
+              ),
+            ),
+          ],
+        ]),
+        const SizedBox(height: 20),
+        AppButton(amt > 0 ? 'Add ${inr(amt, decimals: false)}' : 'Add money', onTap: _submit),
+      ]),
     );
   }
 }

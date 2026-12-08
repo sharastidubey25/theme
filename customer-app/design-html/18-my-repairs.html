@@ -1,0 +1,115 @@
+<!doctype html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<title>FixPapa App — My repairs</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#E5E7EB; font-family:'Inter',sans-serif; color:#1E293B; -webkit-font-smoothing:antialiased; display:flex; justify-content:center; align-items:flex-start; gap:40px; padding:24px 0; }
+.col { display:flex; flex-direction:column; gap:10px; }
+.frame-title { font-size:13px; font-weight:700; letter-spacing:.6px; color:#475569; }
+.screen { width:390px; background:#F6F7F9; display:flex; flex-direction:column; overflow:hidden; position:relative; }
+.h { font-family:'Manrope',sans-serif; font-weight:800; color:#0B1220; }
+.mono { font-family:'JetBrains Mono',monospace; }
+.hdr { background:linear-gradient(135deg,#FF6A00 0%,#FF8A1F 100%); display:flex; flex-direction:column; padding-bottom:16px; }
+.status { height:44px; padding:0 24px; display:flex; align-items:center; justify-content:space-between; font-weight:600; font-size:15px; color:#FFFFFF; }
+.top { padding:6px 16px 0; display:flex; align-items:center; gap:12px; }
+.circ { width:40px; height:40px; border-radius:20px; background:#FFFFFF; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 10px rgba(122,46,0,.12); flex-shrink:0; }
+.ttl { flex:1; min-width:0; display:flex; flex-direction:column; }
+.ttl__h { font-size:22px; line-height:27px; color:#FFFFFF; }
+.ttl__s { font-size:12.5px; font-weight:500; color:rgba(255,255,255,.88); display:flex; align-items:center; gap:5px; }
+.pl { height:24px; padding:0 9px; border-radius:12px; font-size:11.5px; font-weight:700; display:flex; align-items:center; gap:5px; white-space:nowrap; flex-shrink:0; }
+.pl__d { width:6px; height:6px; border-radius:3px; }
+.tk { display:flex; }
+.tk__s { flex:1; display:flex; flex-direction:column; }
+.tk__r { display:flex; align-items:center; }
+.tk__d { width:18px; height:18px; border-radius:9px; background:#FFFFFF; border:2px solid #D5DBE5; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.tk__d--done { background:#16A34A; border-color:#16A34A; }
+.tk__d--cur { border-color:#FF6A00; }
+.tk__d--cur span { width:8px; height:8px; border-radius:4px; background:#FF6A00; }
+.tk__l { flex:1; height:2px; background:#D5DBE5; margin:0 4px; }
+.tk__l--on { background:#16A34A; }
+.tk__t { margin-top:5px; font-size:10.5px; font-weight:500; color:#94A3B8; }
+.tk__t--on { color:#0B1220; font-weight:700; }
+.tk--big .tk__d { width:22px; height:22px; border-radius:11px; }
+.tk--big .tk__t { font-size:11.5px; }
+.cx { height:34px; padding:0 12px; border-radius:10px; background:#FEE2E2; color:#DC2626; font-size:12.5px; font-weight:600; display:flex; align-items:center; gap:6px; }
+.help { margin:16px 16px 0; padding:14px; border-radius:18px; background:#0B1220; display:flex; align-items:center; gap:12px; }
+.help__ic { width:44px; height:44px; border-radius:22px; background:#1A2540; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.help__t { flex:1; display:flex; flex-direction:column; gap:3px; }
+.help__h { font-family:'Manrope',sans-serif; font-weight:800; font-size:14px; color:#FFFFFF; }
+.help__s { font-size:12px; color:#94A3B8; }
+.help__go { width:34px; height:34px; border-radius:17px; background:#FF6A00; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.nav { position:absolute; left:0; right:0; bottom:0; height:84px; background:#FFFFFF; border-top:1px solid #EEF0F4; display:flex; padding:10px 8px 0; }
+.nv { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; font-size:11px; font-weight:500; color:#94A3B8; }
+.nv--on { color:#FF6A00; font-weight:600; }
+
+.book { height:38px; padding:0 14px; border-radius:19px; background:#FFFFFF; color:#FF6A00; font-size:13px; font-weight:700; display:flex; align-items:center; gap:5px; box-shadow:0 3px 10px rgba(122,46,0,.12); flex-shrink:0; }
+.tabs { background:#FFFFFF; border-bottom:1px solid #EEF0F4; padding:0 8px; display:flex; overflow:hidden; flex-shrink:0; }
+.tab { height:48px; padding:0 10px; border-bottom:2.5px solid transparent; color:#475569; font-size:13px; font-weight:600; display:flex; align-items:center; gap:6px; flex-shrink:0; }
+.tab__n { min-width:20px; height:20px; padding:0 6px; border-radius:10px; background:#F6F7F9; color:#475569; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+.tab--on { color:#FF6A00; font-weight:700; border-bottom-color:#FF6A00; }
+.tab--on .tab__n { background:#FF6A00; color:#FFFFFF; }
+.list { padding:12px 16px 0; display:flex; flex-direction:column; gap:10px; }
+.cnt { padding:16px 16px 8px; font-size:12.5px; color:#475569; }
+.cnt b { color:#0B1220; }
+.rws { background:#FFFFFF; border-top:1px solid #EEF0F4; border-bottom:1px solid #EEF0F4; display:flex; flex-direction:column; }
+.rw { padding:14px 16px; display:flex; align-items:center; gap:12px; }
+.rw + .rw { border-top:1px solid #EEF0F4; margin-left:68px; padding-left:0; }
+.rw__ic { width:40px; height:40px; border-radius:12px; background:#F6F7F9; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.rw + .rw .rw__ic { margin-left:-52px; }
+.rw__b { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.rw__t { font-size:14.5px; line-height:19px; font-weight:700; color:#0B1220; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rw__n { font-size:12px; color:#94A3B8; }
+.rw__s { margin-top:4px; display:flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; color:#1E293B; }
+.rw__d { width:7px; height:7px; border-radius:4px; }
+.rw__pay { margin-left:auto; color:#FF6A00; font-weight:700; }
+.tc { padding:14px; border-radius:16px; background:#FFFFFF; border:1px solid #EEF0F4; display:flex; flex-direction:column; }
+.tc__top { display:flex; gap:12px; align-items:center; }
+.tc__ic { width:40px; height:40px; border-radius:12px; background:#F6F7F9; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.tc__b { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.tc__t { font-size:14.5px; line-height:19px; font-weight:700; color:#0B1220; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tc__n { font-size:12px; color:#94A3B8; }
+.tc__ft { margin-top:12px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.tc__w { font-size:12px; font-weight:600; color:#475569; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tc__w--m { color:#94A3B8; font-weight:500; }
+.sgs { margin-top:12px; display:flex; gap:4px; }
+.sg { flex:1; height:3px; border-radius:2px; }
+.st { display:flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; color:#1E293B; white-space:nowrap; }
+.st__d { width:7px; height:7px; border-radius:4px; }
+.hl { margin:16px 16px 0; height:52px; padding:0 14px; border-radius:16px; background:#FFFFFF; border:1px solid #EEF0F4; display:flex; align-items:center; gap:10px; font-size:13px; color:#475569; }
+.hl span { flex:1; }
+.hl b { color:#FF6A00; font-weight:700; }
+.empty { margin:40px 24px 0; display:flex; flex-direction:column; align-items:center; text-align:center; }
+.empty__ic { width:96px; height:96px; border-radius:48px; background:#FFF4EC; display:flex; align-items:center; justify-content:center; }
+.empty__h { margin-top:16px; font-size:18px; }
+.empty__s { margin-top:6px; font-size:13px; line-height:19px; color:#475569; }
+.empty__b { margin-top:18px; height:48px; padding:0 22px; border-radius:16px; background:#FF6A00; color:#FFFFFF; font-size:14.5px; font-weight:700; display:flex; align-items:center; gap:8px; }
+.spacer { height:104px; flex-shrink:0; }
+</style></head><body>
+<div class="col"><div class="frame-title">01 · MY REPAIRS — PENDING</div><div class="screen" style="height:1240px"><div class="hdr">
+  <div class="status"><span>9:41</span><span style="font-size:12px">●●● ▮</span></div>
+  <div class="top"><div class="ttl"><div class="h ttl__h">My repairs</div><div class="ttl__s">3 open · 5 completed</div></div>
+    <div class="book"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF6A00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Book repair</div></div>
+</div>
+<div class="tabs"><div class="tab tab--on">Pending<span class="tab__n">2</span></div><div class="tab">In progress<span class="tab__n">1</span></div><div class="tab">Completed<span class="tab__n">5</span></div><div class="tab">Re-opened</div><div class="tab">Cancelled<span class="tab__n">1</span></div></div><div class="cnt"><b>3 tickets</b> · newest first</div><div class="rws"><div class="rw">
+  <div class="rw__ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M3 18.5h18"/></svg></div>
+  <div class="rw__b"><div class="rw__t">Laptop not turning on</div><div class="rw__n">#FPSC2612080412 · 07 Dec</div>
+    <div class="rw__s"><span class="rw__d" style="background:#FF6A00"></span>Engineer assigned</div></div>
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D5DBE5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+</div><div class="rw">
+  <div class="rw__ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V4h10v5"/><rect x="3.5" y="9" width="17" height="7.5" rx="1.5"/><path d="M7 14h10v6H7z"/></svg></div>
+  <div class="rw__b"><div class="rw__t">Printer paper jam</div><div class="rw__n">#FPSC2612060405 · 05 Dec</div>
+    <div class="rw__s"><span class="rw__d" style="background:#FF6A00"></span>Pending</div></div>
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D5DBE5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+</div><div class="rw">
+  <div class="rw__ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="11.5" rx="1.5"/><path d="M9 20h6M12 15.5V20"/></svg></div>
+  <div class="rw__b"><div class="rw__t">Desktop running slow</div><div class="rw__n">#FPSC2611280377 · 27 Nov</div>
+    <div class="rw__s"><span class="rw__d" style="background:#B45309"></span>Payment Pending<span class="rw__pay">Pay now</span></div></div>
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D5DBE5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+</div></div><div class="hl"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3.5" y="13" width="4" height="6" rx="1.5"/><rect x="16.5" y="13" width="4" height="6" rx="1.5"/><path d="M18.5 19c0 1.2-1.5 2-4 2h-1.5"/></svg><span>Need help with a repair?</span><b>Chat with support</b><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF6A00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></div><div class="spacer"></div><div class="nav"><div class="nv"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-6.5 8 6.5V20h-5v-5.5H9V20H4z"/></svg>Home</div><div class="nv nv--on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3.5 17.5l3 3 5.8-5.8a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>Bookings</div><div class="nv"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>Account</div></div></div></div><div class="col"><div class="frame-title">02 · EMPTY TAB</div><div class="screen" style="height:844px"><div class="hdr">
+  <div class="status"><span>9:41</span><span style="font-size:12px">●●● ▮</span></div>
+  <div class="top"><div class="ttl"><div class="h ttl__h">My repairs</div><div class="ttl__s">3 open · 5 completed</div></div>
+    <div class="book"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF6A00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Book repair</div></div>
+</div>
+<div class="tabs"><div class="tab">Pending<span class="tab__n">2</span></div><div class="tab">In progress<span class="tab__n">1</span></div><div class="tab">Completed<span class="tab__n">5</span></div><div class="tab tab--on">Re-opened</div><div class="tab">Cancelled<span class="tab__n">1</span></div></div><div class="empty"><div class="empty__ic"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#FF6A00" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3.5 17.5l3 3 5.8-5.8a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></div><div class="h empty__h">No re-opened repairs</div><div class="empty__s">If a fixed device gives trouble again, you can re-open its ticket and it will show up here.</div><div class="empty__b"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Book a repair</div></div><div class="nav"><div class="nv"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-6.5 8 6.5V20h-5v-5.5H9V20H4z"/></svg>Home</div><div class="nv nv--on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF6A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3.5 17.5l3 3 5.8-5.8a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>Bookings</div><div class="nv"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>Account</div></div></div></div>
+</body></html>

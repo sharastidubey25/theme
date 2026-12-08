@@ -8,12 +8,12 @@ import '../../core/theme/tokens.dart';
 import '../providers.dart';
 import 'kit.dart';
 
-/// Bottom navigation from the v2 home design: Home · Bookings · Shop · Account.
+/// Bottom navigation: Home · Bookings · Account (Shop tab removed 2026-12-08).
 class MainShell extends ConsumerWidget {
   const MainShell({super.key, required this.shell});
   final StatefulNavigationShell shell;
 
-  static const _items = [('home', 'Home'), ('wrench', 'Bookings'), ('bag', 'Shop'), ('user', 'Account')];
+  static const _items = [('home', 'Home'), ('wrench', 'Bookings'), ('user', 'Account')];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
