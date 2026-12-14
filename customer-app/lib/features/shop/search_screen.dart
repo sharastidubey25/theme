@@ -213,7 +213,7 @@ class _SearchProductScreenState extends ConsumerState<SearchProductScreen> with 
             sliver: SliverLayoutBuilder(builder: (context, c) {
               final w = (c.crossAxisExtent - 14) / 2;
               return SliverGrid(
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 14, mainAxisSpacing: 22, mainAxisExtent: w * .87 + 116),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 14, mainAxisSpacing: 22, mainAxisExtent: shopTileHeight(context, w)),
                 delegate: SliverChildBuilderDelegate(
                   (_, i) => ShopTile(p: items[i], cartBusy: busy.contains(items[i]['id']), onCart: () => addToCart(items[i]), onWish: () => toggleWish(items[i])),
                   childCount: items.length,

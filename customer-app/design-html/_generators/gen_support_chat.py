@@ -104,17 +104,17 @@ body {{ background:#E5E7EB; font-family:'Inter',sans-serif; color:{INK2}; -webki
 .cap {{ width:390px; font:600 12px/1 'JetBrains Mono',monospace; color:{INK3}; letter-spacing:.06em; margin-bottom:10px; }}
 .screen {{ width:390px; height:844px; background:{BG2}; display:flex; flex-direction:column; position:relative; overflow:hidden; }}
 .h {{ font-family:'Manrope',sans-serif; font-weight:800; color:{INK}; }}
-.status {{ height:44px; padding:0 8px; display:flex; align-items:center; justify-content:space-between; font-weight:600; font-size:15px; color:{INK}; }}
-.hdr {{ background:linear-gradient(135deg,#FFF1E6 0%,#FFDDC2 100%); padding:0 16px 14px; flex:none; }}
+.status {{ height:44px; padding:0 8px; display:flex; align-items:center; justify-content:space-between; font-weight:600; font-size:15px; color:#FFFFFF; }}
+.hdr {{ background:linear-gradient(135deg,{OR} 0%,{OR2} 100%); padding:0 16px 14px; flex:none; }}
 .bar {{ margin-top:6px; display:flex; align-items:center; gap:10px; }}
-.back {{ width:40px; height:40px; border-radius:20px; background:#FFFFFF; border:1px solid #FFD3B0; display:flex; align-items:center; justify-content:center; flex-shrink:0; }}
+.back {{ width:40px; height:40px; border-radius:20px; background:#FFFFFF; display:flex; align-items:center; justify-content:center; flex-shrink:0; }}
 .av {{ width:42px; height:42px; position:relative; flex-shrink:0; }}
 .av img {{ width:42px; height:42px; border-radius:21px; object-fit:cover; }}
 .av i {{ position:absolute; right:0; bottom:0; width:12px; height:12px; border-radius:6px; background:{GREEN}; border:2px solid #FFFFFF; }}
 .who {{ flex:1; min-width:0; }}
-.who__n {{ font-size:15.5px; }}
-.who__s {{ font-size:12px; color:{INK3}; white-space:nowrap; }}
-.end {{ height:34px; padding:0 14px; border-radius:17px; background:{RED_SOFT}; color:{RED}; font-size:13px; font-weight:700; display:flex; align-items:center; }}
+.who__n {{ font-size:15.5px; color:#FFFFFF; }}
+.who__s {{ font-size:12px; color:rgba(255,255,255,.88); white-space:nowrap; }}
+.end {{ height:34px; padding:0 14px; border-radius:17px; background:#FFFFFF; color:{RED}; font-size:13px; font-weight:700; display:flex; align-items:center; }}
 .timer {{ margin-top:12px; height:40px; padding:0 12px; border-radius:14px; background:#FFFFFF; display:flex; align-items:center; gap:8px; font-size:13px; }}
 .timer span {{ margin-left:auto; font-size:12.5px; font-weight:600; color:{INK3}; }}
 .msgs {{ flex:1; padding:14px 16px; display:flex; flex-direction:column; justify-content:flex-end; overflow:hidden; }}

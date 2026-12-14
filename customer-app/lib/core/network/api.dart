@@ -36,6 +36,8 @@ class FixpapaApi {
       _c.get('master', 'product-category-brands', {'searchFilter': searchFilter, 'productCategoryID': productCategoryID, 'categoryType': categoryType});
   Future<ApiResponse> getServiceCenters({int page = 1, int limit = _page, String brand = '', String category = ''}) =>
       _c.get('master', 'service-centers', {'page': page, 'limit': limit, 'brand': brand, 'category': category});
+  Future<ApiResponse> submitContactQuery({required String name, required String email, required String mobile, required String message}) =>
+      _c.post('master', 'submit-contact-query', {'name': name, 'email': email, 'mobile': mobile, 'message': message});
   Future<ApiResponse> getEWasteItems() => _c.get('master', 'ewaste-items');
   Future<ApiResponse> submitEWasteQuery({
     String name = '',

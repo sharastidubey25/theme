@@ -207,7 +207,9 @@ class _RentalListScreenState extends ConsumerState<RentalListScreen> {
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: Colors.white,
-        body: RefreshIndicator(
+        body: Column(children: [
+          _Bar(title: 'Rent a ${_label.toLowerCase()}', cartCount: (cart ?? const []).length),
+          Expanded(child: RefreshIndicator(
           onRefresh: () async {
             ref.invalidate(cartProvider);
             await _load(1);
@@ -216,7 +218,7 @@ class _RentalListScreenState extends ConsumerState<RentalListScreen> {
             controller: scroll,
             slivers: [
               SliverToBoxAdapter(
-                child: _Header(title: 'Rent a ${_label.toLowerCase()}', category: category, cartCount: (cart ?? const []).length, onTab: _switchCategory),
+                child: _Header(category: category, onTab: _switchCategory),
               ),
               SliverToBoxAdapter(
                 child: Container(
@@ -355,32 +357,24 @@ class _RentalListScreenState extends ConsumerState<RentalListScreen> {
               ),
             ],
           ),
-        ),
+        )),
+        ]),
       ),
     );
   }
 }
 
-/// `.hdr` — orange header: back, title, cart, category tabs.
-class _Header extends StatelessWidget {
-  const _Header({required this.title, required this.category, required this.cartCount, required this.onTab});
-  final String title, category;
+/// Fixed orange bar: back, title, cart; the category tabs scroll under it.
+class _Bar extends StatelessWidget {
+  const _Bar({required this.title, required this.cartCount});
+  final String title;
   final int cartCount;
-  final ValueChanged<String> onTab;
 
   static const _shadow = [BoxShadow(color: Color(0x1F7A2E00), blurRadius: 10, offset: Offset(0, 3))];
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 6, bottom: 16),
-    decoration: const BoxDecoration(
-      gradient: LinearGradient(colors: [AppColors.orange, AppColors.orange2], begin: Alignment.topLeft, end: Alignment.bottomRight),
-    ),
-    child: Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
+  Widget build(BuildContext context) => TopBar(
+        child: Row(
             children: [
               GestureDetector(
                 onTap: () => context.canPop() ? context.pop() : context.go('/'),
@@ -446,8 +440,23 @@ class _Header extends StatelessWidget {
               ),
             ],
           ),
-        ),
-        const SizedBox(height: 16),
+      );
+}
+
+/// `.hdr` — orange header under the fixed bar: category tabs.
+class _Header extends StatelessWidget {
+  const _Header({required this.category, required this.onTab});
+  final String category;
+  final ValueChanged<String> onTab;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.only(top: 8, bottom: 16),
+    decoration: const BoxDecoration(
+      gradient: orangeBar,
+    ),
+    child: Column(
+      children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
@@ -619,12 +628,9 @@ class _RentCard extends StatelessWidget {
                             Container(
                               height: 22,
                               padding: const EdgeInsets.symmetric(horizontal: 7),
-                              alignment: Alignment.center,
                               decoration: BoxDecoration(color: AppColors.bg2, borderRadius: BorderRadius.circular(6)),
-                              child: Text(
-                                s,
-                                style: AppText.b(11, color: AppColors.ink3, w: FontWeight.w500),
-                              ),
+                              // widthFactor keeps the tag as wide as its text inside the Wrap
+                              child: Center(widthFactor: 1, child: Text(s, style: AppText.b(11, color: AppColors.ink3, w: FontWeight.w500))),
                             ),
                         ],
                       ),

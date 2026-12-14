@@ -160,7 +160,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final cart = ref.watch(cartProvider).value ?? const [];
+    final cart = ref.watch(cartProvider).valueOrNull ?? const [];
     final top = _TopBar(cartCount: cart.length, inWish: _inWish, onWish: p == null || wishBusy ? null : _wish, floating: p != null);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
@@ -168,12 +168,12 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         backgroundColor: Colors.white,
         body: p == null
             ? SafeArea(child: Column(children: [top, Expanded(child: error != null ? ErrorRetry(message: error!, onRetry: _load) : const Loading())]))
-            : Column(children: [Expanded(child: _body(top)), _foot()]),
+            : Column(children: [DetailBar(child: top), Expanded(child: _body()), _foot()]),
       ),
     );
   }
 
-  Widget _body(Widget topBar) {
+  Widget _body() {
     final d = p!;
     final gallery = (d['product_gallery'] is List ? d['product_gallery'] as List : const []).map((e) => '$e').where((e) => !e.toLowerCase().endsWith('.avif')).toList();
     final photos = gallery.isEmpty ? [CdnPath.url(CdnPath.productGallery, null)] : [for (final g in gallery) CdnPath.url(CdnPath.productGallery, g)];
@@ -191,7 +191,6 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     final shownRows = allSpecs ? specRows : specRows.take(6).toList();
     final highlights = hl.rows.isEmpty ? hl.intro.where((t) => t.length > 24).toList() : const <String>[];
     final about = htmlToText(d['product_description']).split('\n').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
-    final topPad = MediaQuery.paddingOf(context).top;
     final tag = [
       if (refurb) 'Refurbished' else (enumStatus['${d['product_type'] ?? ''}'] ?? '').replaceAll(' Product', ''),
       if (refurb && condition.isNotEmpty) condition,
@@ -200,7 +199,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     return ListView(padding: EdgeInsets.zero, children: [
       // gallery
       SizedBox(
-        height: 320 + topPad,
+        height: 320 - DetailBar.height,
         child: Stack(children: [
           Positioned.fill(
             child: ColoredBox(
@@ -209,13 +208,12 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 itemCount: photos.length,
                 onPageChanged: (i) => setState(() => image = i),
                 itemBuilder: (_, i) => Padding(
-                  padding: EdgeInsets.fromLTRB(50, topPad + 60, 50, 44),
+                  padding: const EdgeInsets.fromLTRB(50, 6, 50, 44),
                   child: NetImg(photos[i], fit: BoxFit.contain, bg: AppColors.bg2),
                 ),
               ),
             ),
           ),
-          Positioned(left: 0, right: 0, top: topPad, child: topBar),
           if (tag.isNotEmpty)
             Positioned(
               left: 16,

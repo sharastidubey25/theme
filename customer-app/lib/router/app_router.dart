@@ -8,6 +8,7 @@ import '../features/account/addresses_common.dart';
 import '../features/account/addresses_screen.dart';
 import '../features/account/address_form_screen.dart';
 import '../features/account/notification_settings_screen.dart';
+import '../features/account/contact_screen.dart';
 import '../features/account/web_page_screen.dart';
 import '../features/account/orders_screen.dart';
 import '../features/account/order_detail_screen.dart';
@@ -138,6 +139,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/address', builder: (_, s) => AddressFormScreen(kind: AddressKind.address, initial: s.extra as Map<String, dynamic>?)),
       GoRoute(path: '/branch', builder: (_, s) => AddressFormScreen(kind: AddressKind.branch, initial: s.extra as Map<String, dynamic>?)),
       GoRoute(path: '/notifications', builder: (_, _) => const NotificationSettingsScreen()),
+      GoRoute(path: '/contact', builder: (_, _) => const ContactScreen()),
       GoRoute(path: '/web', builder: (_, s) => WebPageScreen(url: s.uri.queryParameters['url'] ?? '', title: s.uri.queryParameters['title'] ?? 'FixPapa')),
     ],
   );

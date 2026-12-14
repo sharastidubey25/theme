@@ -207,7 +207,8 @@ img, svg {{ display:block; flex:none; }}
 .seg div {{ flex:1; height:74px; border-radius:14px; border:1.5px solid {LINE}; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
            font-size:12.5px; font-weight:600; color:{INK2}; }}
 .seg .on {{ border-color:{OR}; background:{OR_SOFT}; color:{OR}; }}
-.opt {{ font-weight:400; color:{MUTED}; }}
+.screen[data-screen*="Create account"] {{ height:auto; min-height:844px; }}
+.label__o {{ font-weight:400; color:{MUTED}; }}
 
 /* booking */
 .bar {{ padding:4px 20px 0; display:flex; align-items:center; gap:12px; }}
@@ -293,26 +294,38 @@ AUTH.append(("02 · Verify OTP", f"""{STATUS}
   <div class="note" style="margin:0 0 34px">By continuing you agree to our <b>Terms</b> &amp; <b>Privacy Policy</b></div>
 </div>"""))
 
-AUTH.append(("03 · Create account", f"""{STATUS}
+P["tag"] = '<path d="M3.5 12.5l8-8H20v8.5l-8 8z"/><circle cx="15.5" cy="8.5" r="1.4"/>'
+
+
+def register(kind):
+    """Same fields and rules as RegisterScreen (lib/features/auth/register_screen.dart): email required, partner code optional."""
+    tabs = "".join(f'<div class="{"on" if k == kind else ""}">{ic(i, 22, OR if k == kind else INK3, 1.7)}{k}</div>'
+                   for k, i in (("Individual", "user"), ("Business", "office"), ("Government", "bank")))
+    firm = "" if kind == "Individual" else f"""
+  <div class="label">Firm / business name</div>
+  <div class="field">{ic("office", 19, INK3)}<span class="ph">Enter your firm/organization name</span></div>"""
+    return f"""{STATUS}
 <div class="bar"><div class="round">{ic("back", 20, INK, 2)}</div></div>
-<div class="abody" style="padding-top:18px">
+<div class="abody" style="padding-top:18px;padding-bottom:34px">
   <div class="h atitle">Create your account</div>
   <div class="asub">Takes 30 seconds. Book repairs and track them in one place.</div>
   <div class="label">I am</div>
-  <div class="seg">
-    <div class="on">{ic("user", 22, OR, 1.8)}Individual</div>
-    <div>{ic("office", 22, INK3, 1.7)}Business</div>
-    <div>{ic("bank", 22, INK3, 1.7)}Government</div>
-  </div>
+  <div class="seg">{tabs}</div>
   <div class="label">Full name</div>
   <div class="field field--on">{ic("user", 19, INK3)}<span>Asha Rao</span><i class="caret" style="margin-left:-8px"></i></div>
   <div class="label">Mobile number</div>
-  <div class="field"><div class="cc">{FLAG}+91</div><span>98765 43210</span>{ic("check", 18, GREEN, 2.4)}</div>
-  <div class="label">Email <span class="opt">(optional)</span></div>
-  <div class="field">{ic("mail", 19, INK3)}<span class="ph">you@example.com</span></div>
+  <div class="field"><div class="cc">{FLAG}+91</div><span style="flex:1">98765 43210</span>{ic("check", 18, GREEN, 2.4)}</div>
+  <div class="label">Email</div>
+  <div class="field">{ic("mail", 19, INK3)}<span class="ph">you@example.com</span></div>{firm}
+  <div class="label">Partner code <span class="label__o">(optional)</span></div>
+  <div class="field">{ic("tag", 19, INK3)}<span class="ph">Enter your partner code</span></div>
   <div class="btn" style="margin-top:24px">Create account</div>
-  <div class="alt" style="margin-top:16px">Already have an account? <b>Log in</b></div>
-</div>"""))
+  <div class="alt" style="margin-top:16px;padding-bottom:0">Already have an account? <b>Log in</b></div>
+</div>"""
+
+
+AUTH.append(("03 · Create account", register("Individual")))
+AUTH.append(("04 · Create account — Business", register("Business")))
 
 # ================================================================ BOOK A REPAIR
 STEPS = ["Device", "Issue", "Visit", "Confirm"]
@@ -442,6 +455,35 @@ CSS2 = f"""
 .mini__t {{ flex:1; font-size:14px; font-weight:600; color:{INK}; }}
 .mini__c {{ font-size:12.5px; font-weight:600; color:{OR}; }}
 .opts {{ margin-top:14px; display:flex; flex-direction:column; gap:8px; }}
+.af-hdr {{ flex-shrink:0; background:linear-gradient(90deg,{OR} 0%,#FF8A1F 100%); padding-bottom:18px; display:flex; flex-direction:column; }}
+.af-hdr .status, .af-hdr .status span {{ color:#FFFFFF; }}
+.af-bar {{ padding:6px 16px 0; display:flex; align-items:center; gap:12px; }}
+.af-back {{ width:40px; height:40px; border-radius:20px; background:#FFFFFF; display:flex; align-items:center; justify-content:center; flex-shrink:0; }}
+.af-t {{ font-size:22px; line-height:27px; color:#FFFFFF; }}
+.af-s {{ font-size:12.5px; color:rgba(255,255,255,.88); }}
+.af-body {{ flex:1; background:{BG2}; display:flex; flex-direction:column; overflow:hidden; }}
+.af-loc {{ margin-top:12px; background:#FFFFFF; border-top:1px solid {LINE}; border-bottom:1px solid {LINE}; padding:12px 16px; display:flex; align-items:center; gap:12px; }}
+.af-loc__ic {{ width:36px; height:36px; border-radius:18px; background:{OR_SOFT}; display:flex; align-items:center; justify-content:center; flex-shrink:0; }}
+.af-loc__b {{ flex:1; display:flex; flex-direction:column; gap:1px; }}
+.af-loc__t {{ font-size:14px; font-weight:700; color:{OR}; }}
+.af-loc__s {{ font-size:12px; color:{MUTED}; }}
+.af-lb {{ padding:20px 16px 8px; font-size:11.5px; font-weight:700; letter-spacing:.6px; color:{MUTED}; }}
+.af-blk {{ background:#FFFFFF; border-top:1px solid {LINE}; border-bottom:1px solid {LINE}; display:flex; flex-direction:column; }}
+.af-r {{ padding-left:16px; display:flex; }}
+.af-r__in {{ flex:1; padding:10px 16px 11px 0; display:flex; flex-direction:column; }}
+.af-r + .af-r .af-r__in {{ border-top:1px solid {LINE}; }}
+.af-top {{ display:flex; justify-content:space-between; font-size:11.5px; color:{MUTED}; }}
+.af-top i {{ font-style:normal; color:#D5DBE5; }}
+.af-v {{ margin-top:3px; display:flex; align-items:center; justify-content:space-between; font-size:15px; color:{INK}; }}
+.af-v--hint {{ color:#D5DBE5; }}
+.af-sw {{ flex-direction:row; align-items:center; gap:12px; }}
+.af-sw__b {{ flex:1; display:flex; flex-direction:column; gap:2px; }}
+.af-sw__t {{ font-size:14px; color:{INK}; }}
+.af-sw__s {{ font-size:12px; color:{MUTED}; }}
+.af-tg {{ width:44px; height:26px; border-radius:13px; background:{OR}; padding:3px; display:flex; justify-content:flex-end; }}
+.af-tg i {{ width:20px; height:20px; border-radius:10px; background:#FFFFFF; }}
+.af-foot {{ flex-shrink:0; background:#FFFFFF; border-top:1px solid {LINE}; padding:12px 16px 28px; }}
+.af-btn {{ height:52px; border-radius:14px; background:{OR}; color:#FFFFFF; font-size:15px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:8px; }}
 .opt {{ height:62px; border-radius:16px; border:1.5px solid {LINE}; display:flex; align-items:center; gap:12px; padding:0 14px 0 10px; }}
 .opt--on {{ border-color:{OR}; background:{OR_SOFT}; }}
 .opt__ic {{ width:40px; height:40px; border-radius:12px; background:{BG2}; display:flex; align-items:center; justify-content:center; }}
@@ -609,16 +651,26 @@ BOOK.append((f"{n:02d} · Step 3 — Select address", f"""{topbar(2)}
   <div class="newaddr">{ic("plus", 18, OR, 2.2)}Add new address</div>
 </div>{foot1("Continue")}""")); n += 1
 
-BOOK.append((f"{n:02d} · Step 3 — Add new address", f"""{STATUS}
-<div class="bar"><div class="round">{ic("back", 20, INK, 2)}</div><div class="bar__t">Add new address</div></div>
-<div class="bbody" style="padding-top:8px">
-  <div class="lab2">Full address</div><div class="area" style="height:84px">17B, Kumawat Colony, Alpana Colony<i class="caret" style="display:inline-block;vertical-align:middle;margin-left:2px"></i></div>
-  <div class="lab2">Landmark / street <span style="font-weight:400;color:{MUTED}">(optional)</span></div><div class="inp"><span class="ph">e.g. Near City Mall</span></div>
-  <div class="two"><div><div class="lab2">State</div><div class="inp"><span>Rajasthan</span>{ic("down", 17, INK3, 2)}</div></div>
-    <div><div class="lab2">City</div><div class="inp"><span>Jaipur</span>{ic("down", 17, INK3, 2)}</div></div></div>
-  <div class="lab2">Pincode</div><div class="inp"><span>302012</span></div>
-  <div class="card" style="margin-top:16px"><div class="row2"><div class="row2__b"><div class="row2__v">Set as default address</div><div class="row2__k">Used first next time</div></div><div class="toggle" style="background:{OR};justify-content:flex-end"><i></i></div></div></div>
-</div>{foot1("Save address", "check")}""")); n += 1
+# Same screen as 27-address-form.html / AddressFormScreen(forBooking: true) in lib/features/account/address_form_screen.dart
+_icons = open(os.path.join(SP, "..", "..", "lib/shared/widgets/app_icons_data.dart")).read()
+P["locate"] = re.search(r"^  'locate': '(.*)',$", _icons, re.M)[1]
+
+
+def af_row(label, value, hint=False, counter="", optional=False, pick=False):
+    return (f'<div class="af-r"><div class="af-r__in"><div class="af-top"><span>{label}{" <i>· optional</i>" if optional else ""}</span><span>{counter}</span></div>'
+            f'<div class="af-v{" af-v--hint" if hint else ""}"><span>{value}</span>{ic("down", 16, MUTED, 2.2) if pick else ""}</div></div></div>')
+
+
+AF_ADDR = "17B, Kumawat Colony, Alpana Colony"
+BOOK.append((f"{n:02d} · Step 3 — Add new address", f"""<div class="af-hdr">{STATUS}
+<div class="af-bar"><div class="af-back">{ic("back", 20, INK, 2)}</div><div><div class="h af-t">Add new address</div><div class="af-s">Where should the engineer come?</div></div></div></div>
+<div class="af-body">
+  <div class="af-loc"><div class="af-loc__ic">{ic("locate", 18, OR, 2)}</div><div class="af-loc__b"><div class="af-loc__t">Use my current location</div><div class="af-loc__s">Fills the address for you</div></div>{ic("right", 16, "#D5DBE5", 2.2)}</div>
+  <div class="af-lb">ADDRESS</div>
+  <div class="af-blk">{af_row("Full address", AF_ADDR, counter=f"{len(AF_ADDR)}/36")}{af_row("Landmark / street", "e.g. Near City Mall", hint=True, optional=True)}{af_row("State", "Rajasthan", pick=True)}{af_row("City", "Jaipur", pick=True)}{af_row("Pincode", "302012")}</div>
+  <div class="af-blk" style="margin-top:16px"><div class="af-r"><div class="af-r__in af-sw"><div class="af-sw__b"><div class="af-sw__t">Set as default address</div><div class="af-sw__s">Picked first next time you book or buy</div></div><div class="af-tg"><i></i></div></div></div></div>
+</div>
+<div class="af-foot"><div class="af-btn">{ic("check", 18, "#FFFFFF", 2.4)}Save address</div></div>""")); n += 1
 
 days = "".join(
     f'<div class="day{" day--on" if d == PICK else ""}"><div class="day__w">{"Today" if d == TODAY else f"{d:%a}"}</div><div class="day__d">{d.day}</div></div>'
@@ -691,7 +743,6 @@ a = page("FixPapa App — Login v2", AUTH)
 open(os.path.join(OUT, "02-auth-v2.html"), "w").write(a)
 # ---------------------------------------------------------------- 01 · What needs fixing — home-style redesign
 # Same layout as BookCategoryScreen in lib/features/book_repair/category_screen.dart.
-P["tag"] = '<path d="M3.5 12.5l8-8H20v8.5l-8 8z"/><circle cx="15.5" cy="8.5" r="1.4"/>'
 FAST = ("laptop", "desktop", "printer")
 
 
@@ -728,7 +779,7 @@ BOOK[0] = (BOOK[0][0], f"""<div class="rh">
 <div class="pms">{prom}</div>""")
 CSS += f"""
 .screen[data-screen^="01 · What needs"] {{ height:auto; padding-bottom:40px; }}
-.rh {{ background:linear-gradient(135deg,{OR} 0%,#FF8A1F 100%); padding:0 16px 16px; display:flex; flex-direction:column; }}
+.rh {{ background:linear-gradient(90deg,{OR} 0%,#FF8A1F 100%); padding:0 16px 16px; display:flex; flex-direction:column; }}
 .rh__bar {{ margin-top:6px; display:flex; align-items:center; gap:12px; }}
 .rh__back {{ width:40px; height:40px; border-radius:20px; background:#FFFFFF; display:flex; align-items:center; justify-content:center; }}
 .rh__t {{ flex:1; font-size:17px; color:#FFFFFF; }}

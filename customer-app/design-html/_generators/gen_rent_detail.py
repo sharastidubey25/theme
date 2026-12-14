@@ -101,10 +101,11 @@ page = f"""<!doctype html><html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 * {{ margin:0; padding:0; box-sizing:border-box; }}
-body {{ background:#E5E7EB; font-family:'Inter',sans-serif; color:{INK2}; -webkit-font-smoothing:antialiased; display:flex; justify-content:center; padding:24px 0; }}
+body {{ background:#E5E7EB; font-family:'Inter',sans-serif; color:{INK2}; -webkit-font-smoothing:antialiased; display:flex; justify-content:center; align-items:flex-start; gap:40px; padding:24px 0; }}
 .screen {{ width:390px; background:#FFFFFF; display:flex; flex-direction:column; overflow:hidden; position:relative; }}
 .h {{ font-family:'Manrope',sans-serif; font-weight:800; color:{INK}; }}
 .gal {{ height:320px; background:{BG2}; position:relative; display:flex; align-items:center; justify-content:center; flex-shrink:0; }}
+.dbar {{ height:98px; background:{BG2}; position:relative; flex-shrink:0; }}
 .gal img {{ width:250px; height:210px; object-fit:contain; mix-blend-mode:multiply; margin-top:20px; }}
 .status {{ position:absolute; left:0; right:0; top:0; height:44px; padding:0 24px; display:flex; align-items:center; justify-content:space-between; font-weight:600; font-size:15px; color:{INK}; }}
 .bar {{ position:absolute; left:16px; right:16px; top:50px; display:flex; justify-content:space-between; }}
@@ -162,6 +163,14 @@ body {{ background:#E5E7EB; font-family:'Inter',sans-serif; color:{INK2}; -webki
     <div class="foot__p"><div class="h foot__v">{price}</div><div class="foot__s">per month</div></div>
     <div class="foot__btn">Add to cart</div>
   </div>
+</div>
+<!-- scrolled: the grey strip with back / cart stays fixed (DetailBar in lib/shared/widgets/kit.dart) -->
+<div class="screen" style="height:844px">
+  <div class="dbar"><div class="status"><span>9:41</span><span style="font-size:12px">●●● ▮</span></div>
+    <div class="bar"><div class="circ">{ic("back", 20, INK, 2)}</div><div class="circ">{ic("cart", 20, INK, 1.9)}<div class="circ__n">1</div></div></div></div>
+  <div class="lb">RENTAL PLAN</div><div class="blk">{perks}</div>
+  <div class="lb">SPECIFICATIONS</div><div class="blk">{spec_rows}<div class="more">Show all {len(rows)}</div></div>
+  <div class="foot"><div class="foot__p"><div class="h foot__v">{price}</div><div class="foot__s">per month</div></div><div class="foot__btn">Add to cart</div></div>
 </div>
 </body></html>"""
 

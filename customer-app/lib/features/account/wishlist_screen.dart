@@ -89,9 +89,9 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> {
   @override
   Widget build(BuildContext context) {
     final list = ref.watch(_wishlistProvider);
-    final cart = ref.watch(cartProvider).value ?? const [];
+    final cart = ref.watch(cartProvider).valueOrNull ?? const [];
     final inCart = {for (final c in cart) '${c['product_id']}'};
-    final n = list.value?.length ?? 0;
+    final n = list.valueOrNull?.length ?? 0;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(

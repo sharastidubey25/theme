@@ -227,16 +227,18 @@ class _RefurbishedScreenState extends ConsumerState<RefurbishedScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final cartCount = (ref.watch(cartProvider).value ?? const []).length;
+    final cartCount = (ref.watch(cartProvider).valueOrNull ?? const []).length;
     final catLabel = _refurbCats.firstWhere((c) => c.$2 == category, orElse: () => _refurbCats.first).$1;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: Colors.white,
-        body: RefreshIndicator(
+        body: Column(children: [
+          _Bar(cartCount: cartCount),
+          Expanded(child: RefreshIndicator(
           onRefresh: () => _load(1),
           child: CustomScrollView(controller: scroll, slivers: [
-            SliverToBoxAdapter(child: _Header(cartCount: cartCount)),
+            const SliverToBoxAdapter(child: _Header()),
             SliverToBoxAdapter(
               child: Container(
                 height: 46,
@@ -286,7 +288,7 @@ class _RefurbishedScreenState extends ConsumerState<RefurbishedScreen> {
                 sliver: SliverLayoutBuilder(builder: (context, c) {
                   final w = (c.crossAxisExtent - 14) / 2;
                   return SliverGrid(
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 14, mainAxisSpacing: 22, mainAxisExtent: w * .87 + 116),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 14, mainAxisSpacing: 22, mainAxisExtent: shopTileHeight(context, w)),
                     delegate: SliverChildBuilderDelegate(
                       (_, i) => ShopTile(
                         p: items[i],
@@ -301,15 +303,16 @@ class _RefurbishedScreenState extends ConsumerState<RefurbishedScreen> {
               ),
             SliverToBoxAdapter(child: SizedBox(height: 24 + MediaQuery.paddingOf(context).bottom, child: more ? const Loading() : null)),
           ]),
-        ),
+        )),
+        ]),
       ),
     );
   }
 }
 
-/// `.hdr` — orange header: back, title, wishlist, cart, search.
-class _Header extends StatelessWidget {
-  const _Header({required this.cartCount});
+/// Fixed orange bar: back, title, wishlist, cart; search scrolls under it.
+class _Bar extends StatelessWidget {
+  const _Bar({required this.cartCount});
   final int cartCount;
 
   Widget _circ(String icon, VoidCallback onTap, {int badge = 0}) => GestureDetector(
@@ -339,13 +342,8 @@ class _Header extends StatelessWidget {
       );
 
   @override
-  Widget build(BuildContext context) => Container(
-        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 6, bottom: 16),
-        decoration: const BoxDecoration(gradient: LinearGradient(colors: [AppColors.orange, AppColors.orange2], begin: Alignment.topLeft, end: Alignment.bottomRight)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(children: [
+  Widget build(BuildContext context) => TopBar(
+        child: Row(children: [
               _circ('back', () => context.canPop() ? context.pop() : context.go('/')),
               const SizedBox(width: 12),
               Expanded(
@@ -358,11 +356,22 @@ class _Header extends StatelessWidget {
               const SizedBox(width: 12),
               _circ('cart', () => context.push('/cart'), badge: cartCount),
             ]),
-          ),
+      );
+}
+
+/// `.hdr` — orange header under the fixed bar: search.
+class _Header extends StatelessWidget {
+  const _Header();
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.only(bottom: 16),
+        decoration: const BoxDecoration(gradient: orangeBar),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           GestureDetector(
             onTap: () => context.push('/search'),
             child: Container(
-              margin: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+              margin: const EdgeInsets.fromLTRB(16, 6, 16, 0),
               height: 44,
               padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),

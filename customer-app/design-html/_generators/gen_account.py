@@ -29,7 +29,7 @@ SHORTCUTS = [("wrench", "My repairs"), ("bag", "Orders"), ("heart", "Wishlist"),
 
 def sections(firm):
     return [("MY PROFILE", [("user", "Personal details"), ("pin", "Saved addresses")] + ([("office", "Firm branches")] if firm else []) + [("bell", "Notifications")]),
-            ("HELP & LEGAL", [("headset", "Contact us"), ("doc", "Terms &amp; conditions"), ("lock", "Privacy policy")])]
+            ("HELP & LEGAL", [("headset", "Contact us"), ("map", "Service centres"), ("doc", "Terms &amp; conditions"), ("lock", "Privacy policy")])]
 
 
 CSS = f"""
@@ -37,9 +37,9 @@ CSS = f"""
 body {{ background:#E5E7EB; font-family:'Inter',sans-serif; color:{INK2}; -webkit-font-smoothing:antialiased; display:flex; justify-content:center; align-items:flex-start; gap:40px; padding:24px 0; }}
 .col {{ display:flex; flex-direction:column; gap:10px; }}
 .frame-title {{ font-size:13px; font-weight:700; letter-spacing:.6px; color:{INK3}; }}
-.screen {{ width:390px; height:844px; background:{BG2}; display:flex; flex-direction:column; overflow:hidden; position:relative; }}
+.screen {{ width:390px; min-height:844px; padding-bottom:108px; background:{BG2}; display:flex; flex-direction:column; overflow:hidden; position:relative; }}
 .h {{ font-family:'Manrope',sans-serif; font-weight:800; color:{INK}; }}
-.hdr {{ background:linear-gradient(135deg,{OR} 0%,{OR2} 100%); padding-bottom:20px; display:flex; flex-direction:column; }}
+.hdr {{ background:linear-gradient(90deg,{OR} 0%,{OR2} 100%); padding-bottom:20px; display:flex; flex-direction:column; }}
 .status {{ height:44px; padding:0 24px; display:flex; align-items:center; justify-content:space-between; font-weight:600; font-size:15px; color:#FFFFFF; }}
 .ttl {{ padding:6px 16px 0; font-size:22px; line-height:27px; color:#FFFFFF; }}
 .me {{ margin-top:16px; padding:0 16px; display:flex; align-items:center; gap:14px; }}

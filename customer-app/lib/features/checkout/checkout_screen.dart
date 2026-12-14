@@ -84,7 +84,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     if (res != null) {
       // Snapshot what was ordered + where it goes before the cart is cleared (for the success screen).
       final ship = shipping!;
-      final pool = ship.type == 'branch' ? ref.read(_checkoutBranchesProvider).value : ref.read(_checkoutAddressesProvider).value;
+      final pool = ship.type == 'branch' ? ref.read(_checkoutBranchesProvider).valueOrNull : ref.read(_checkoutAddressesProvider).valueOrNull;
       final a = (pool ?? const <Map<String, dynamic>>[]).where((x) => '${x['id']}' == '${ship.id}').firstOrNull;
       final deliverTo = a == null
           ? null
@@ -199,9 +199,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final cart = ref.watch(cartProvider).value ?? const <Map<String, dynamic>>[];
-    final addresses = ref.watch(_checkoutAddressesProvider).value ?? const [];
-    final branches = ref.watch(_checkoutBranchesProvider).value ?? const [];
+    final cart = ref.watch(cartProvider).valueOrNull ?? const <Map<String, dynamic>>[];
+    final addresses = ref.watch(_checkoutAddressesProvider).valueOrNull ?? const [];
+    final branches = ref.watch(_checkoutBranchesProvider).valueOrNull ?? const [];
     final individual = ref.watch(sessionProvider)?.isIndividual ?? true;
     final t = cartTotals(cart);
     final options = _options(addresses, branches, individual);

@@ -81,9 +81,8 @@ class CartLine extends StatelessWidget {
                       Container(
                         height: 22,
                         padding: const EdgeInsets.symmetric(horizontal: 7),
-                        alignment: Alignment.center,
                         decoration: BoxDecoration(color: AppColors.bg2, borderRadius: BorderRadius.circular(6)),
-                        child: Text(s, style: AppText.b(11, color: AppColors.ink3, w: FontWeight.w500)),
+                        child: Center(widthFactor: 1, child: Text(s, style: AppText.b(11, color: AppColors.ink3, w: FontWeight.w500))),
                       ),
                   ]),
                 ],
@@ -180,7 +179,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
   @override
   Widget build(BuildContext context) {
     final cart = ref.watch(cartProvider);
-    final items = cart.value ?? const <Map<String, dynamic>>[];
+    final items = cart.valueOrNull ?? const <Map<String, dynamic>>[];
     final rentals = items.where(_isRental).toList();
     final products = items.where((i) => !_isRental(i)).toList();
     final t = cartTotals(items);

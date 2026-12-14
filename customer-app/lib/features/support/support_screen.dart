@@ -167,10 +167,12 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
           ),
         );
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
+      value: SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: Colors.white,
-        body: RefreshIndicator(
+        body: Column(children: [
+          const _Bar(),
+          Expanded(child: RefreshIndicator(
           onRefresh: () async {
             await _wallet();
             await _load(1);
@@ -211,13 +213,37 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
               if (more) const Padding(padding: EdgeInsets.all(16), child: Loading()),
             ],
           ]),
-        ),
+        )),
+        ]),
       ),
     );
   }
 }
 
-/// Light-orange header (same as AMC): back, title, headline, rate line, wallet pill.
+/// Fixed orange bar: back + title; the rest of the header scrolls under it.
+class _Bar extends StatelessWidget {
+  const _Bar();
+
+  @override
+  Widget build(BuildContext context) => TopBar(
+        child: Row(children: [
+            GestureDetector(
+              onTap: () => context.canPop() ? context.pop() : context.go('/'),
+              child: Container(
+                width: 40,
+                height: 40,
+                decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                alignment: Alignment.center,
+                child: const AppIcon('back', size: 20, color: AppColors.ink, stroke: 2),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(child: Text('Tech support', style: AppText.h(22, color: Colors.white, height: 27))),
+          ]),
+      );
+}
+
+/// Orange header under the fixed bar (same as AMC): headline, rate line, wallet pill.
 class _Header extends StatelessWidget {
   const _Header({required this.loggedIn, required this.wallet, required this.onWallet});
   final bool loggedIn;
@@ -226,27 +252,12 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         margin: const EdgeInsets.only(bottom: 16),
-        decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFF1E6), Color(0xFFFFDDC2)])),
-        padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 6, 16, 20),
+        decoration: const BoxDecoration(gradient: orangeBar),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            GestureDetector(
-              onTap: () => context.canPop() ? context.pop() : context.go('/'),
-              child: Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.all(color: const Color(0xFFFFD3B0))),
-                alignment: Alignment.center,
-                child: const AppIcon('back', size: 20, color: AppColors.ink, stroke: 2),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(child: Text('Tech support', style: AppText.h(17))),
-          ]),
-          const SizedBox(height: 20),
-          Text('Fix it on a chat with a\ncertified engineer', style: AppText.h(22, height: 28)),
+          Text('Fix it on a chat with a\ncertified engineer', style: AppText.h(20, color: Colors.white, height: 26)),
           const SizedBox(height: 6),
-          Text('From ₹5/min · paid from your FixPapa wallet', style: AppText.b(13, color: AppColors.ink3, w: FontWeight.w500)),
+          Text('From ₹5/min · paid from your FixPapa wallet', style: AppText.b(13, color: Colors.white.withValues(alpha: .88), w: FontWeight.w500)),
           const SizedBox(height: 14),
           GestureDetector(
             onTap: onWallet,

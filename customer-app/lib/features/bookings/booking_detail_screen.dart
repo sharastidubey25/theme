@@ -82,7 +82,8 @@ class _TicketDetailScreenState extends ConsumerState<TicketDetailScreen> {
   }
 
   num get _payable => toNum(info?['total_amount']) - toNum(info?['total_discount']);
-  bool get _showPay => info != null && (info!['payment_status'] != 'success' || info!['status'] == 'payment_pending') && _payable > 0;
+  bool get _isCancelled => ticketStep(info?['status']) < 0;
+  bool get _showPay => info != null && !_isCancelled && (info!['payment_status'] != 'success' || info!['status'] == 'payment_pending') && _payable > 0;
 
   /// ServicePrice.createOrder — orderType "service_call".
   Future<void> _pay() async {
@@ -111,12 +112,10 @@ class _TicketDetailScreenState extends ConsumerState<TicketDetailScreen> {
       child: Scaffold(
         backgroundColor: AppColors.bg2,
         body: Column(children: [
+          _Header(number: number),
           Expanded(
             child: info == null
-                ? Column(children: [
-                    _Header(number: number, extra: 16),
-                    Expanded(child: error != null ? ErrorRetry(message: error!, onRetry: _load) : const Loading(message: 'Getting service details')),
-                  ])
+                ? (error != null ? ErrorRetry(message: error!, onRetry: _load) : const Loading(message: 'Getting service details'))
                 : RefreshIndicator(color: AppColors.orange, onRefresh: _load, child: _body(info!, number)),
           ),
           if (_showPay)
@@ -160,7 +159,6 @@ class _TicketDetailScreenState extends ConsumerState<TicketDetailScreen> {
     final reviews = _Reviews(info: i, serviceCallID: _id, onDone: _load);
 
     return ListView(padding: EdgeInsets.zero, children: [
-      _Header(number: number, extra: 16),
       // summary
       Container(
         padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
@@ -180,7 +178,7 @@ class _TicketDetailScreenState extends ConsumerState<TicketDetailScreen> {
           _Progress(s),
         ]),
       ),
-      if (!done && str(i['service_otp'], '').isNotEmpty)
+      if (!done && !_isCancelled && str(i['service_otp'], '').isNotEmpty)
         _Block([
           _Row(children: [
             Expanded(
@@ -247,7 +245,7 @@ class _TicketDetailScreenState extends ConsumerState<TicketDetailScreen> {
                     [if (str(it['description'], '').isNotEmpty) str(it['description']), 'Qty ${str(it['quantity'], '1')}', if ('${it['status']}' != s) status(it['status'])].join(' · '),
                     style: AppText.b(12.5, color: AppColors.muted),
                   ),
-                  if (canCancelTicket(it['status']))
+                  if (canCancelTicket(s) && canCancelTicket(it['status']))
                     GestureDetector(
                       onTap: () => _cancelItem(it),
                       child: Padding(padding: const EdgeInsets.only(top: 4), child: Text('Cancel item', style: AppText.b(12.5, color: AppColors.red, w: FontWeight.w600))),
@@ -265,7 +263,7 @@ class _TicketDetailScreenState extends ConsumerState<TicketDetailScreen> {
         _KV('Service cost', inr(i['total_amount'])),
         if (toNum(i['total_discount']) > 0) _KV('Discount', '−${inr(i['total_discount'])}', color: AppColors.green),
         _Row(children: [
-          Expanded(child: Text(paid ? 'Paid ✓' : (i['payment_status'] == 'refunded' ? 'Refunded' : 'To pay'), style: AppText.b(14, color: AppColors.ink, w: FontWeight.w700))),
+          Expanded(child: Text(paid ? 'Paid ✓' : (i['payment_status'] == 'refunded' ? 'Refunded' : (_isCancelled ? 'Total' : 'To pay')), style: AppText.b(14, color: AppColors.ink, w: FontWeight.w700))),
           Text(inr(_payable), style: AppText.h(17)),
         ]),
       ], label: 'BILL'),
@@ -314,11 +312,10 @@ class _TicketDetailScreenState extends ConsumerState<TicketDetailScreen> {
   }
 }
 
-/// Orange header: back, "Repair ticket", ticket number (tap to copy), support.
+/// Fixed orange header: back, "Repair ticket", ticket number (tap to copy), support.
 class _Header extends StatelessWidget {
-  const _Header({required this.number, required this.extra});
+  const _Header({required this.number});
   final String number;
-  final double extra;
 
   static const _shadow = [BoxShadow(color: Color(0x1F7A2E00), blurRadius: 10, offset: Offset(0, 3))];
 
@@ -334,11 +331,8 @@ class _Header extends StatelessWidget {
       );
 
   @override
-  Widget build(BuildContext context) => Container(
-        padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 6, 16, extra),
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(colors: [AppColors.orange, AppColors.orange2], begin: Alignment.topLeft, end: Alignment.bottomRight),
-        ),
+  Widget build(BuildContext context) => TopBar(
+        bottom: 16,
         child: Row(children: [
           _circ('back', () => context.canPop() ? context.pop() : context.go('/bookings')),
           const SizedBox(width: 12),

@@ -68,7 +68,9 @@ class _EwasteScreenState extends ConsumerState<EwasteScreen> {
                 v: inr(_estimate),
                 button: AppButton('Continue', icon: 'arrow', onTap: () => _openSell(context)),
               ),
-        body: ListView(padding: const EdgeInsets.only(bottom: 28), children: [
+        body: Column(children: [
+          const _Bar(),
+          Expanded(child: ListView(padding: const EdgeInsets.only(bottom: 28), children: [
           _Header(onSearch: (v) => setState(() => q = v)),
           const Padding(
             padding: EdgeInsets.fromLTRB(16, 20, 16, 0),
@@ -127,6 +129,7 @@ class _EwasteScreenState extends ConsumerState<EwasteScreen> {
           const _Partner(),
           Container(height: 8, color: AppColors.bg2, margin: const EdgeInsets.only(top: 24)),
           const _Why(),
+        ])),
         ]),
       ),
     );
@@ -149,20 +152,14 @@ class _EwasteScreenState extends ConsumerState<EwasteScreen> {
   }
 }
 
-/// Minimal dark-green header: back + title, one headline, one line, search; a faint recycle mark is the only decoration.
-class _Header extends StatelessWidget {
-  const _Header({required this.onSearch});
-  final ValueChanged<String> onSearch;
+/// Fixed green bar: back + title; the rest of the header scrolls under it.
+class _Bar extends StatelessWidget {
+  const _Bar();
+
   @override
-  Widget build(BuildContext context) => Container(
-        clipBehavior: Clip.hardEdge,
-        decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.ewDark, AppColors.ewDark2])),
-        child: Stack(children: [
-          const Positioned(right: -36, top: 30, child: Opacity(opacity: .12, child: AppIcon('recycle', size: 190, color: Colors.white, stroke: 1.4))),
-          Padding(
-            padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 6, 16, 20),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
+  Widget build(BuildContext context) => TopBar(
+        colors: const [AppColors.ewDark, AppColors.ewDark2],
+        child: Row(children: [
                 GestureDetector(
                   onTap: () => context.canPop() ? context.pop() : context.go('/'),
                   child: Container(
@@ -176,7 +173,22 @@ class _Header extends StatelessWidget {
                 const SizedBox(width: 12),
                 Text('Sell e-waste', style: AppText.h(17, color: Colors.white)),
               ]),
-              const SizedBox(height: 22),
+      );
+}
+
+/// Minimal dark-green header under the fixed bar: one headline, one line, search; a faint recycle mark is the only decoration.
+class _Header extends StatelessWidget {
+  const _Header({required this.onSearch});
+  final ValueChanged<String> onSearch;
+  @override
+  Widget build(BuildContext context) => Container(
+        clipBehavior: Clip.hardEdge,
+        decoration: const BoxDecoration(gradient: LinearGradient(colors: [AppColors.ewDark, AppColors.ewDark2])),
+        child: Stack(children: [
+          const Positioned(right: -36, top: -40, child: Opacity(opacity: .12, child: AppIcon('recycle', size: 190, color: Colors.white, stroke: 1.4))),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('Turn old electronics\ninto cash', style: AppText.h(24, color: Colors.white, height: 30)),
               const SizedBox(height: 6),
               Text('Free pickup · Data wiped · Recycled responsibly', style: AppText.b(13, color: const Color(0xFFE7FBEF), w: FontWeight.w600)),
@@ -466,14 +478,14 @@ class _SellSheetState extends ConsumerState<_SellSheet> {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     const FieldLabel('State', top: 14),
-                    SelectField<Map<String, dynamic>>(items: states.value ?? const [], labelOf: (s) => '${s['state_name']}', valueOf: (s) => s['id'], value: stateID, hint: 'Select state', error: err['state'], onChanged: (s) => setState(() { stateID = s['id']; cityID = 0; })),
+                    SelectField<Map<String, dynamic>>(items: states.valueOrNull ?? const [], labelOf: (s) => '${s['state_name']}', valueOf: (s) => s['id'], value: stateID, hint: 'Select state', error: err['state'], onChanged: (s) => setState(() { stateID = s['id']; cityID = 0; })),
                   ]),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     const FieldLabel('City', top: 14),
-                    SelectField<Map<String, dynamic>>(items: cities.value ?? const [], labelOf: (c) => '${c['city_name']}', valueOf: (c) => c['id'], value: cityID, hint: 'Select city', error: err['city'], onChanged: (c) => setState(() => cityID = c['id'])),
+                    SelectField<Map<String, dynamic>>(items: cities.valueOrNull ?? const [], labelOf: (c) => '${c['city_name']}', valueOf: (c) => c['id'], value: cityID, hint: 'Select city', error: err['city'], onChanged: (c) => setState(() => cityID = c['id'])),
                   ]),
                 ),
               ]),

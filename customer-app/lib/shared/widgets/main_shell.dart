@@ -18,7 +18,7 @@ class MainShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final loggedIn = ref.watch(isLoggedInProvider);
-    final whatsapp = loggedIn ? siteSetting(ref.watch(siteSettingsProvider).value ?? const [], 'whatsapp_number') : null;
+    final whatsapp = loggedIn ? siteSetting(ref.watch(siteSettingsProvider).valueOrNull ?? const [], 'whatsapp_number') : null;
     return Scaffold(
       body: shell,
       floatingActionButton: (whatsapp != null && whatsapp.isNotEmpty && shell.currentIndex == 0)

@@ -127,7 +127,7 @@ body {{ background:#E5E7EB; font-family:'Inter',sans-serif; color:{INK2}; -webki
 .h {{ font-family:'Manrope',sans-serif; font-weight:800; color:{INK}; }}
 .status {{ height:44px; padding:0 8px; display:flex; align-items:center; justify-content:space-between; font-weight:600; font-size:15px; color:#FFFFFF; }}
 
-.hdr {{ background:linear-gradient(135deg,{DARK} 0%,{DARK2} 100%); padding:0 16px 20px; display:flex; flex-direction:column; flex:none; position:relative; overflow:hidden; }}
+.hdr {{ background:linear-gradient(90deg,{DARK} 0%,{DARK2} 100%); padding:0 16px 20px; display:flex; flex-direction:column; flex:none; position:relative; overflow:hidden; }}
 .hdr__mark {{ position:absolute; right:-36px; top:74px; opacity:.12; }}
 .bar {{ margin-top:6px; display:flex; align-items:center; gap:12px; position:relative; }}
 .back {{ width:40px; height:40px; border-radius:20px; background:#FFFFFF; display:flex; align-items:center; justify-content:center; }}

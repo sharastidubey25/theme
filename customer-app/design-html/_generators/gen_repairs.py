@@ -272,6 +272,7 @@ open(f"{OUTDIR}/18-my-repairs.html", "w").write(page("My repairs", LIST_CSS,
 
 # ------------------------------------------------------------------ 19 · Ticket detail
 DET_CSS = f"""
+.hdr {{ background:linear-gradient(90deg,{OR} 0%,{OR2} 100%); }}
 .sum {{ background:#FFFFFF; padding:18px 16px 16px; border-bottom:1px solid {LINE}; display:flex; flex-direction:column; }}
 .sum__t {{ font-size:19px; line-height:25px; }}
 .sum__d {{ margin-top:4px; font-size:13px; line-height:19px; color:{INK3}; }}

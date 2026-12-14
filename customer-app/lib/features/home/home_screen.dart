@@ -89,12 +89,11 @@ class HomeScreen extends ConsumerWidget {
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: Colors.white,
-        body: RefreshIndicator(
+        body: Column(children: [
+          const _Bar(),
+          Expanded(child: RefreshIndicator(
           onRefresh: () async {
-            ref.invalidate(homeProductsProvider);
-            ref.invalidate(dealsOfDayProvider);
-            ref.invalidate(walletAmountProvider);
-            ref.invalidate(repairCategoriesProvider);
+            _reload(ref);
             await ref.read(sessionProvider.notifier).refresh();
           },
           child: ListView(padding: const EdgeInsets.only(bottom: 28), children: [
@@ -140,50 +139,67 @@ class HomeScreen extends ConsumerWidget {
             const _HowItWorks(),
             const _Expert(),
           ]),
-        ),
+        )),
+        ]),
       ),
     );
   }
 
   Widget _rail(AsyncValue<List<Map<String, dynamic>>> v) => v.when(
+        skipLoadingOnRefresh: !v.hasError, // show the spinner again after "Try again"
         loading: () => const SizedBox(height: 252, child: Loading()),
-        error: (_, _) => const SizedBox(height: 40),
+        error: (_, _) => const _LoadFailed(),
         data: (items) => items.isEmpty ? const SizedBox(height: 10) : ProductRail(items: items),
       );
 }
 
-/// Orange header: delivery promise + address, wallet & profile, search, ad banner.
-class _Header extends ConsumerStatefulWidget {
-  const _Header();
-  @override
-  ConsumerState<_Header> createState() => _HeaderState();
+void _reload(WidgetRef ref) {
+  ref.invalidate(homeProductsProvider);
+  ref.invalidate(dealsOfDayProvider);
+  ref.invalidate(walletAmountProvider);
+  ref.invalidate(repairCategoriesProvider);
 }
 
-class _HeaderState extends ConsumerState<_Header> {
-  final _pc = PageController();
-  int _page = 0;
-  Timer? _timer;
+/// One quiet line in place of a section that could not load (e.g. no internet); tap reloads the whole home page.
+class _LoadFailed extends ConsumerWidget {
+  const _LoadFailed();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => GestureDetector(
+        onTap: () => _reload(ref),
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          height: 52,
+          margin: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: BoxDecoration(color: AppColors.bg2, borderRadius: BorderRadius.circular(14)),
+          child: Row(children: [
+            const AppIcon('info', size: 18, color: AppColors.ink3),
+            const SizedBox(width: 10),
+            Expanded(child: Text('Could not load. Check your internet.', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.b(13, color: AppColors.ink3))),
+            const SizedBox(width: 10),
+            Text('Try again', style: AppText.b(13, color: AppColors.orange, w: FontWeight.w700)),
+          ]),
+        ),
+      );
+}
+
+/// Fixed orange bar: delivery promise + address, wallet, cart, profile; search and the ad banner scroll under it.
+class _Bar extends ConsumerWidget {
+  const _Bar();
+
+  Widget _circle(Widget child) => Container(
+        width: 44,
+        height: 44,
+        decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle, boxShadow: [BoxShadow(color: Color(0x1F7A2E00), blurRadius: 10, offset: Offset(0, 3))]),
+        alignment: Alignment.center,
+        child: child,
+      );
 
   @override
-  void initState() {
-    super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 4), (_) {
-      if (_pc.hasClients) _pc.animateToPage((_page + 1) % _promos.length, duration: const Duration(milliseconds: 450), curve: Curves.easeOutCubic);
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    _pc.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(sessionProvider);
-    final wallet = ref.watch(walletAmountProvider).value;
-    final cartCount = (ref.watch(cartProvider).value ?? const []).length;
+    final wallet = ref.watch(walletAmountProvider).valueOrNull;
+    final cartCount = (ref.watch(cartProvider).valueOrNull ?? const []).length;
     Map<String, dynamic>? addr;
     if (user != null) {
       final list = user.isIndividual ? user.addresses : user.branches;
@@ -193,15 +209,10 @@ class _HeaderState extends ConsumerState<_Header> {
         ? [addr['address'], addr['city_name']].where((v) => v != null && '$v'.isNotEmpty).join(' - ')
         : (user == null ? 'Log in to set your address' : 'Add an address for faster booking');
     const white70 = Color(0xD9FFFFFF);
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.orange, AppColors.orange2]),
-      ),
-      padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 10),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    return TopBar(
+      top: 10,
+      bottom: 6,
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
@@ -267,8 +278,45 @@ class _HeaderState extends ConsumerState<_Header> {
               child: _circle(const AppIcon('user', size: 22, color: AppColors.ink, stroke: 2)),
             ),
           ]),
-        ),
-        const SizedBox(height: 14),
+    );
+  }
+}
+
+/// Orange header under the fixed bar: search, ad banner.
+class _Header extends ConsumerStatefulWidget {
+  const _Header();
+  @override
+  ConsumerState<_Header> createState() => _HeaderState();
+}
+
+class _HeaderState extends ConsumerState<_Header> {
+  final _pc = PageController();
+  int _page = 0;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 4), (_) {
+      if (_pc.hasClients) _pc.animateToPage((_page + 1) % _promos.length, duration: const Duration(milliseconds: 450), curve: Curves.easeOutCubic);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _pc.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: orangeBar,
+      ),
+      padding: const EdgeInsets.only(top: 8),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: GestureDetector(
@@ -357,13 +405,6 @@ class _HeaderState extends ConsumerState<_Header> {
     );
   }
 
-  Widget _circle(Widget child) => Container(
-        width: 44,
-        height: 44,
-        decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle, boxShadow: [BoxShadow(color: Color(0x1F7A2E00), blurRadius: 10, offset: Offset(0, 3))]),
-        alignment: Alignment.center,
-        child: child,
-      );
 }
 
 /// 3-column category grid: grey tile with picture + optional badge, label underneath.
@@ -449,7 +490,9 @@ class _Devices extends ConsumerWidget {
   const _Devices();
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final cats = ref.watch(repairCategoriesProvider).value ?? const [];
+    final v = ref.watch(repairCategoriesProvider);
+    final cats = v.valueOrNull ?? const [];
+    if (cats.isEmpty && v.hasError && !v.isLoading) return const _LoadFailed();
     if (cats.isEmpty) return const SizedBox(height: 100, child: Loading());
     return SizedBox(
       height: 104,
@@ -678,9 +721,9 @@ class _DealOfDayState extends ConsumerState<_DealOfDay> {
   @override
   Widget build(BuildContext context) {
     final v = ref.watch(dealsOfDayProvider);
-    final items = v.value?.items ?? const <Map<String, dynamic>>[];
+    final items = v.valueOrNull?.items ?? const <Map<String, dynamic>>[];
     if (!v.isLoading && items.isEmpty) return const SizedBox.shrink();
-    final seeAll = v.value?.fallback ?? false ? '/refurbished' : '/products?type=deal_of_the_day&title=Deal%20of%20the%20day';
+    final seeAll = v.valueOrNull?.fallback ?? false ? '/refurbished' : '/products?type=deal_of_the_day&title=Deal%20of%20the%20day';
     String two(int n) => n.toString().padLeft(2, '0');
     final parts = [two(_left.inHours), two(_left.inMinutes % 60), two(_left.inSeconds % 60)];
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

@@ -176,7 +176,7 @@ body {{ background:#E5E7EB; font-family:'Inter',sans-serif; color:{INK2}; -webki
 .screen {{ width:390px; background:#FFFFFF; display:flex; flex-direction:column; overflow:hidden; }}
 .h {{ font-family:'Manrope',sans-serif; font-weight:800; color:{INK}; }}
 
-.hdr {{ background:linear-gradient(135deg,{OR} 0%,#FF8A1F 100%); display:flex; flex-direction:column; padding-bottom:16px; }}
+.hdr {{ background:linear-gradient(90deg,{OR} 0%,#FF8A1F 100%); display:flex; flex-direction:column; padding-bottom:16px; }}
 .status {{ height:44px; padding:0 24px; display:flex; align-items:center; justify-content:space-between; font-weight:600; font-size:15px; color:#FFFFFF; }}
 .top {{ padding:6px 16px 0; display:flex; align-items:center; gap:12px; }}
 .circ {{ width:40px; height:40px; border-radius:20px; background:#FFFFFF; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 10px rgba(122,46,0,.12); position:relative; flex-shrink:0; }}

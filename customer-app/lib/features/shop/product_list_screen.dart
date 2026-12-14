@@ -186,18 +186,20 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> with Shop
   @override
   Widget build(BuildContext context) {
     final title = widget.title ?? (widget.brand.isNotEmpty ? widget.brand : (widget.category.isNotEmpty ? widget.category : 'All products'));
-    final cartCount = (ref.watch(cartProvider).value ?? const []).length;
+    final cartCount = (ref.watch(cartProvider).valueOrNull ?? const []).length;
     final count = loading ? 'Loading…' : '$total product${total == 1 ? '' : 's'}';
     final picked = _picked.values.expand((v) => v.split(',')).where((v) => v.isNotEmpty).toList();
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: Colors.white,
-        body: RefreshIndicator(
+        body: Column(children: [
+          _Bar(title: title, sub: count, cartCount: cartCount),
+          Expanded(child: RefreshIndicator(
           color: AppColors.orange,
           onRefresh: () => _load(1),
           child: CustomScrollView(controller: scroll, slivers: [
-            SliverToBoxAdapter(child: _Header(title: title, sub: count, cartCount: cartCount)),
+            const SliverToBoxAdapter(child: _Header()),
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
@@ -232,7 +234,7 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> with Shop
                 sliver: SliverLayoutBuilder(builder: (context, c) {
                   final w = (c.crossAxisExtent - 14) / 2;
                   return SliverGrid(
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 14, mainAxisSpacing: 22, mainAxisExtent: w * .87 + 116),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 14, mainAxisSpacing: 22, mainAxisExtent: shopTileHeight(context, w)),
                     delegate: SliverChildBuilderDelegate(
                       (_, i) => ShopTile(
                         p: items[i],
@@ -247,15 +249,16 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> with Shop
               ),
             SliverToBoxAdapter(child: SizedBox(height: 24 + MediaQuery.paddingOf(context).bottom, child: more ? const Loading() : null)),
           ]),
-        ),
+        )),
+        ]),
       ),
     );
   }
 }
 
-/// Orange header: back, title, product count, wishlist, cart, search.
-class _Header extends StatelessWidget {
-  const _Header({required this.title, required this.sub, required this.cartCount});
+/// Fixed orange bar: back, title, wishlist, cart; search scrolls under it.
+class _Bar extends StatelessWidget {
+  const _Bar({required this.title, required this.sub, required this.cartCount});
   final String title, sub;
   final int cartCount;
 
@@ -286,13 +289,8 @@ class _Header extends StatelessWidget {
       );
 
   @override
-  Widget build(BuildContext context) => Container(
-        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 6, bottom: 16),
-        decoration: const BoxDecoration(gradient: LinearGradient(colors: [AppColors.orange, AppColors.orange2], begin: Alignment.topLeft, end: Alignment.bottomRight)),
-        child: Column(children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(children: [
+  Widget build(BuildContext context) => TopBar(
+        child: Row(children: [
               _circ('back', () => context.canPop() ? context.pop() : context.go('/')),
               const SizedBox(width: 12),
               Expanded(
@@ -305,11 +303,22 @@ class _Header extends StatelessWidget {
               const SizedBox(width: 12),
               _circ('cart', () => context.push('/cart'), badge: cartCount),
             ]),
-          ),
+      );
+}
+
+/// Orange header under the fixed bar: search.
+class _Header extends StatelessWidget {
+  const _Header();
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.only(bottom: 16),
+        decoration: const BoxDecoration(gradient: orangeBar),
+        child: Column(children: [
           GestureDetector(
             onTap: () => context.push('/search'),
             child: Container(
-              margin: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+              margin: const EdgeInsets.fromLTRB(16, 6, 16, 0),
               height: 44,
               padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),

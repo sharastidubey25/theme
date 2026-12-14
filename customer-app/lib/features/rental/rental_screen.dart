@@ -33,25 +33,26 @@ class RentalScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final stats = [for (final c in _rentCats) ref.watch(rentalStatsProvider(c.$1)).value];
+    final stats = [for (final c in _rentCats) ref.watch(rentalStatsProvider(c.$1)).valueOrNull];
     final loaded = stats.whereType<({int count, num lowest})>().toList();
     final total = loaded.fold<int>(0, (s, e) => s + e.count);
     final lows = loaded.map((e) => e.lowest).where((p) => p > 0).toList();
     final lowest = lows.isEmpty ? null : lows.reduce((a, b) => a < b ? a : b);
-    final cartCount = (ref.watch(cartProvider).value ?? const []).length;
+    final cartCount = (ref.watch(cartProvider).valueOrNull ?? const []).length;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: Colors.white,
-        body: RefreshIndicator(
+        body: Column(children: [
+          _Bar(cartCount: cartCount),
+          Expanded(child: RefreshIndicator(
           onRefresh: () async {
             ref.invalidate(rentalStatsProvider);
             await Future.wait([for (final c in _rentCats) ref.read(rentalStatsProvider(c.$1).future).catchError((_) => (count: 0, lowest: 0))]);
           },
           child: ListView(padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom), children: [
             _Header(
-              cartCount: cartCount,
               stats: [
                 (loaded.length < _rentCats.length ? '–' : '$total', 'devices'),
                 ('${_rentCats.length}', 'categories'),
@@ -161,28 +162,23 @@ class RentalScreen extends ConsumerWidget {
               ]),
             ),
           ]),
-        ),
+        )),
+        ]),
       ),
     );
   }
 }
 
-/// `.hdr` — orange header: back, title, cart, three live stat chips.
-class _Header extends StatelessWidget {
-  const _Header({required this.cartCount, required this.stats});
+/// Fixed orange bar: back, title, cart; the stat chips scroll under it.
+class _Bar extends StatelessWidget {
+  const _Bar({required this.cartCount});
   final int cartCount;
-  final List<(String, String)> stats;
 
   static const _shadow = [BoxShadow(color: Color(0x1F7A2E00), blurRadius: 10, offset: Offset(0, 3))];
 
   @override
-  Widget build(BuildContext context) => Container(
-        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + 6, bottom: 18),
-        decoration: const BoxDecoration(gradient: LinearGradient(colors: [AppColors.orange, AppColors.orange2], begin: Alignment.topLeft, end: Alignment.bottomRight)),
-        child: Column(children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(children: [
+  Widget build(BuildContext context) => TopBar(
+        child: Row(children: [
               GestureDetector(
                 onTap: () => context.canPop() ? context.pop() : context.go('/'),
                 child: Container(
@@ -226,8 +222,19 @@ class _Header extends StatelessWidget {
                 ]),
               ),
             ]),
-          ),
-          const SizedBox(height: 16),
+      );
+}
+
+/// `.hdr` — orange header under the fixed bar: three live stat chips.
+class _Header extends StatelessWidget {
+  const _Header({required this.stats});
+  final List<(String, String)> stats;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.only(top: 8, bottom: 18),
+        decoration: const BoxDecoration(gradient: orangeBar),
+        child: Column(children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(children: [

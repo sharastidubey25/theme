@@ -119,7 +119,7 @@ body {{ background:#E5E7EB; font-family:'Inter',sans-serif; color:{INK2}; -webki
 .screen.fold {{ height:844px; }}
 .screen > div {{ flex-shrink:0; }}
 .h {{ font-family:'Manrope',sans-serif; font-weight:800; color:{INK}; }}
-.hdr {{ background:linear-gradient(135deg,{OR} 0%,{OR2} 100%); padding-bottom:50px; display:flex; flex-direction:column; }}
+.hdr {{ background:linear-gradient(90deg,{OR} 0%,{OR2} 100%); padding-bottom:50px; display:flex; flex-direction:column; }}
 .status {{ height:44px; padding:0 24px; display:flex; align-items:center; justify-content:space-between; font-weight:600; font-size:15px; color:#FFFFFF; }}
 .top {{ padding:6px 16px 0; display:flex; align-items:center; gap:12px; }}
 .circ {{ width:40px; height:40px; border-radius:20px; background:#FFFFFF; display:flex; align-items:center; justify-content:center; flex-shrink:0; }}

@@ -143,6 +143,7 @@ body {{ background:#E5E7EB; font-family:'Inter',sans-serif; color:{INK2}; -webki
 .screen {{ width:390px; background:#FFFFFF; display:flex; flex-direction:column; overflow:hidden; position:relative; }}
 .h {{ font-family:'Manrope',sans-serif; font-weight:800; color:{INK}; }}
 .gal {{ height:320px; background:{BG2}; position:relative; display:flex; align-items:center; justify-content:center; flex-shrink:0; }}
+.dbar {{ height:98px; background:{BG2}; position:relative; flex-shrink:0; }}
 .gal img {{ width:260px; height:210px; object-fit:contain; mix-blend-mode:multiply; margin-top:20px; }}
 .status {{ position:absolute; left:0; right:0; top:0; height:44px; padding:0 24px; display:flex; align-items:center; justify-content:space-between; font-weight:600; font-size:15px; color:{INK}; }}
 .bar {{ position:absolute; left:16px; right:16px; top:50px; display:flex; justify-content:space-between; }}
@@ -206,6 +207,12 @@ body_full = f"""{head()}
 
 f1 = f'<div class="screen">{gallery(0)}{body_full}{foot(False)}</div>'
 f2 = f'<div class="screen" style="height:844px">{gallery(1)}{head()}<div class="lb">WHY BUY REFURBISHED</div><div class="blk">{perks}</div>{foot(True)}</div>'
+# Scrolled: the grey strip with back / heart / cart stays fixed (DetailBar in lib/shared/widgets/kit.dart).
+f4 = f"""<div class="screen" style="height:844px">
+  <div class="dbar"><div class="status"><span>9:41</span><span style="font-size:12px">●●● ▮</span></div>
+    <div class="bar"><div class="circ">{ic("back", 20, INK, 2)}</div><div class="bar__r"><div class="circ">{ic("heart", 20, INK, 1.9)}</div><div class="circ">{ic("cart", 20, INK, 1.9)}</div></div></div></div>
+  <div class="lb">SPECIFICATIONS</div><div class="blk">{spec_rows}<div class="more">Show all {len(rows)}</div></div>
+  <div class="lb">ABOUT</div><div class="about">{e(about[0])}</div><div class="rm">Read more</div>{foot(False)}</div>"""
 f3 = f"""<div class="screen" style="height:844px">{gallery(0)}{head()}
   <div class="dim"></div>
   <div class="qs"><div class="hdl"></div>
@@ -225,6 +232,7 @@ page = f"""<!doctype html><html><head><meta charset="utf-8">
 <div class="col"><div class="frame-title">01 · PRODUCT DETAIL — REFURBISHED</div>{f1}</div>
 <div class="col"><div class="frame-title">02 · ALREADY IN CART</div>{f2}</div>
 <div class="col"><div class="frame-title">03 · BUYING IN BULK SHEET</div>{f3}</div>
+<div class="col"><div class="frame-title">04 · SCROLLED — TOP BUTTONS STAY FIXED</div>{f4}</div>
 </body></html>"""
 
 open(OUT, "w").write(page)

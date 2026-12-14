@@ -149,8 +149,6 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
     return 'Time left $m:$s';
   }
 
-  static const _peach = [Color(0xFFFFF1E6), Color(0xFFFFDDC2)];
-
   @override
   Widget build(BuildContext context) {
     final st = '${chat['status'] ?? ''}';
@@ -158,13 +156,13 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
     final me = ref.watch(sessionProvider);
     final low = secondsLeft < 60;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
+      value: SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: AppColors.bg2,
         body: Column(children: [
-          // ---- light-orange header: back · avatar · name/status · End, then the timer strip
+          // ---- orange header: back · avatar · name/status · End, then the timer strip
           Container(
-            decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: _peach)),
+            decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.orange, AppColors.orange2])),
             padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 6, 16, 14),
             child: Column(children: [
               Row(children: [
@@ -173,7 +171,7 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
                   child: Container(
                     width: 40,
                     height: 40,
-                    decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.all(color: const Color(0xFFFFD3B0))),
+                    decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
                     alignment: Alignment.center,
                     child: const AppIcon('back', size: 20, color: AppColors.ink, stroke: 2),
                   ),
@@ -191,8 +189,8 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(titleCase(a.engineerName.trim()), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.h(15.5)),
-                    Text(st.isEmpty ? a.engineerCode : '${_label(st)} · ${a.engineerCode}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.b(12, color: AppColors.ink3)),
+                    Text(titleCase(a.engineerName.trim()), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.h(15.5, color: Colors.white)),
+                    Text(st.isEmpty ? a.engineerCode : '${_label(st)} · ${a.engineerCode}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.b(12, color: Colors.white.withValues(alpha: .88))),
                   ]),
                 ),
                 if (live)
@@ -203,7 +201,7 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
                     child: Container(
                       height: 34,
                       padding: const EdgeInsets.symmetric(horizontal: 14),
-                      decoration: BoxDecoration(color: AppColors.redSoft, borderRadius: BorderRadius.circular(17)),
+                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(17)),
                       alignment: Alignment.center,
                       child: Text('End', style: AppText.b(13, color: AppColors.red, w: FontWeight.w700)),
                     ),

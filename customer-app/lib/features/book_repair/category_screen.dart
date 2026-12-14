@@ -46,7 +46,9 @@ class _BookCategoryScreenState extends ConsumerState<BookCategoryScreen> {
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: Colors.white,
-        body: ListView(padding: EdgeInsets.only(bottom: 28 + MediaQuery.paddingOf(context).bottom), children: [
+        body: Column(children: [
+          const _Bar(),
+          Expanded(child: ListView(padding: EdgeInsets.only(bottom: 28 + MediaQuery.paddingOf(context).bottom), children: [
           _RepairHeader(onSearch: (v) => setState(() => q = v)),
           cats.when(
             loading: () => const Padding(padding: EdgeInsets.only(top: 80), child: Loading()),
@@ -67,25 +69,20 @@ class _BookCategoryScreenState extends ConsumerState<BookCategoryScreen> {
           ),
           Container(height: 8, color: AppColors.bg2, margin: const EdgeInsets.only(top: 24)),
           const _RepairPromises(),
+        ])),
         ]),
       ),
     );
   }
 }
 
-/// Orange header (same look as the home header): back, step progress, title, search, offer strip.
-class _RepairHeader extends StatelessWidget {
-  const _RepairHeader({required this.onSearch});
-  final ValueChanged<String> onSearch;
-  static const _steps = ['Device', 'Issue', 'Visit', 'Confirm'];
+/// Fixed orange bar: back, title, step; the rest of the header scrolls under it.
+class _Bar extends StatelessWidget {
+  const _Bar();
+
   @override
-  Widget build(BuildContext context) {
-    const white70 = Color(0xD9FFFFFF);
-    return Container(
-      decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.orange, AppColors.orange2])),
-      padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 6, 16, 16),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
+  Widget build(BuildContext context) => TopBar(
+        child: Row(children: [
           GestureDetector(
             onTap: () => context.canPop() ? context.pop() : context.go('/'),
             child: Container(
@@ -98,9 +95,23 @@ class _RepairHeader extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Expanded(child: Text('Book a repair', style: AppText.h(17, color: Colors.white))),
-          Text('Step 1 of 4', style: AppText.b(12.5, color: white70, w: FontWeight.w600)),
+          Text('Step 1 of 4', style: AppText.b(12.5, color: const Color(0xD9FFFFFF), w: FontWeight.w600)),
         ]),
-        const SizedBox(height: 14),
+      );
+}
+
+/// Orange header under the fixed bar: step progress, title, search, offer strip.
+class _RepairHeader extends StatelessWidget {
+  const _RepairHeader({required this.onSearch});
+  final ValueChanged<String> onSearch;
+  static const _steps = ['Device', 'Issue', 'Visit', 'Confirm'];
+  @override
+  Widget build(BuildContext context) {
+    const white70 = Color(0xD9FFFFFF);
+    return Container(
+      decoration: const BoxDecoration(gradient: orangeBar),
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           for (var i = 0; i < 4; i++) ...[
             if (i > 0) const SizedBox(width: 6),

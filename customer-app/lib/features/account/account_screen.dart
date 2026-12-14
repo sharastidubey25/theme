@@ -59,7 +59,8 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
         ('bell', 'Notifications', () => context.push('/notifications')),
       ]),
       ('HELP & LEGAL', [
-        ('headset', 'Contact us', () => context.push(web(AppConfig.contactUrl, 'Contact us'))),
+        ('headset', 'Contact us', () => context.push('/contact')),
+        ('map', 'Service centres', () => context.push('/service-centers')),
         ('doc', 'Terms & conditions', () => context.push(web(AppConfig.termsUrl, 'Terms & conditions'))),
         ('lock', 'Privacy policy', () => context.push(web(AppConfig.privacyUrl, 'Privacy policy'))),
       ]),
@@ -69,19 +70,19 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: AppColors.bg2,
-        body: RefreshIndicator(
+        body: Column(children: [
+          TopBar(child: Text('Account', style: AppText.h(22, color: Colors.white, height: 27))),
+          Expanded(child: RefreshIndicator(
           color: AppColors.orange,
           onRefresh: () => ref.read(sessionProvider.notifier).refresh(),
           child: ListView(padding: EdgeInsets.zero, children: [
-            // orange header: title + profile + Edit
+            // orange header under the fixed title: profile + Edit
             Container(
-              padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 6, 16, 20),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
               decoration: const BoxDecoration(
-                gradient: LinearGradient(colors: [AppColors.orange, AppColors.orange2], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                gradient: orangeBar,
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Account', style: AppText.h(22, color: Colors.white, height: 27)),
-                const SizedBox(height: 16),
                 GestureDetector(
                   onTap: () => context.push('/profile'),
                   child: Row(children: [
@@ -174,7 +175,8 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             Center(child: LinkText('Request account deletion', color: AppColors.muted, size: 12, onTap: _deleteRequest)),
             const SizedBox(height: 24),
           ]),
-        ),
+        )),
+        ]),
       ),
     );
   }

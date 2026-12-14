@@ -137,7 +137,6 @@ class _RentalDetailScreenState extends ConsumerState<RentalDetailScreen> {
     ].where((x) => x.isNotEmpty && x.toLowerCase() != title.toLowerCase()).take(4).join(' · ');
     final price = toNum(p['selling_price']) - toNum(p['discount']);
     final rows = allSpecs ? desc.rows : desc.rows.take(6).toList();
-    final top = MediaQuery.paddingOf(context).top;
     Widget label(String t) => Padding(
           padding: const EdgeInsets.fromLTRB(16, 22, 16, 6),
           child: Text(t, style: AppText.b(11.5, color: AppColors.muted, w: FontWeight.w700).copyWith(letterSpacing: .6)),
@@ -157,11 +156,12 @@ class _RentalDetailScreenState extends ConsumerState<RentalDetailScreen> {
         );
 
     return Column(children: [
+      DetailBar(child: _TopBar(cartCount: (cart ?? const []).length, floating: true)),
       Expanded(
         child: ListView(padding: EdgeInsets.zero, children: [
           // gallery
           SizedBox(
-            height: 320 + top,
+            height: 320 - DetailBar.height,
             child: Stack(children: [
               Positioned.fill(
                 child: ColoredBox(
@@ -170,13 +170,12 @@ class _RentalDetailScreenState extends ConsumerState<RentalDetailScreen> {
                     itemCount: photos.length,
                     onPageChanged: (i) => setState(() => photo = i),
                     itemBuilder: (_, i) => Padding(
-                      padding: EdgeInsets.fromLTRB(50, top + 60, 50, 44),
+                      padding: const EdgeInsets.fromLTRB(50, 6, 50, 44),
                       child: NetImg(photos[i], fit: BoxFit.contain, bg: AppColors.bg2),
                     ),
                   ),
                 ),
               ),
-              Positioned(left: 0, right: 0, top: top, child: _TopBar(cartCount: (cart ?? const []).length, floating: true)),
               Positioned(
                 left: 16,
                 bottom: 16,

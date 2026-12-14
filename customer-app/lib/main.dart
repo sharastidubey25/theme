@@ -7,14 +7,17 @@ import 'core/session/session.dart';
 import 'core/theme/app_theme.dart';
 import 'router/app_router.dart';
 
+const _darkIcons = SystemUiOverlayStyle(
+  statusBarColor: Colors.transparent,
+  statusBarIconBrightness: Brightness.dark,
+  statusBarBrightness: Brightness.light, // iOS
+  systemNavigationBarColor: Colors.white,
+  systemNavigationBarIconBrightness: Brightness.dark,
+);
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.dark,
-    systemNavigationBarColor: Colors.white,
-    systemNavigationBarIconBrightness: Brightness.dark,
-  ));
+  SystemChrome.setSystemUIOverlayStyle(_darkIcons);
   final prefs = await SharedPreferences.getInstance();
   runApp(ProviderScope(overrides: [sharedPrefsProvider.overrideWithValue(prefs)], child: const FixPapaApp()));
 }
@@ -42,7 +45,8 @@ class _FixPapaAppState extends ConsumerState<FixPapaApp> {
         // RN disabled font scaling (`allowFontScaling = false`); keep layouts stable but allow a little.
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15)),
-          child: child!,
+          // Dark clock / battery icons unless the screen sets its own (orange headers use white ones).
+          child: AnnotatedRegion<SystemUiOverlayStyle>(value: _darkIcons, child: child!),
         ),
       );
 }

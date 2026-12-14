@@ -244,6 +244,20 @@ def header(i):
 """
 
 
+# No internet: sections that could not load show one quiet line — same as _LoadFailed in home_screen.dart
+_INFO = '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'
+fail = (f'<div class="lf"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{INK3}" stroke-width="1.8" stroke-linecap="round" '
+        f'stroke-linejoin="round">{_INFO}</svg><span class="lf__t">Could not load. Check your internet.</span><span class="lf__a">Try again</span></div>')
+
+
+def offline_frame():
+    sec = lambda t, s="": (f'<div class="sec" style="margin-top:20px; padding:0 16px"><div class="sec__hd"><div><div class="h sec__t">{t}</div>'
+                           + (f'<div class="sec__s">{s}</div>' if s else "") + '</div><div class="sec__all">See all</div></div></div>')
+    return (f'<div class="screen">{header(0)}{sec("What needs fixing?")}{fail}'
+            f'<div class="sec" style="margin-top:22px; padding:0 16px"><div class="sec__hd"><div class="h sec__t">Services</div></div></div>'
+            f'<div class="cats">{cat_grid(SERVICES)}</div>{sec("New products", "Fresh arrivals")}{fail}<div style="height:24px"></div></div>')
+
+
 extra_banners = "".join(f'<div class="screen">{header(i)}</div>\n' for i in (1, 2))
 
 
@@ -258,7 +272,7 @@ body {{ background:#E5E7EB; font-family:'Inter',sans-serif; color:{INK2}; -webki
 .screen {{ width:390px; background:#FFFFFF; display:flex; flex-direction:column; position:relative; overflow:hidden; }}
 .h {{ font-family:'Manrope',sans-serif; font-weight:800; color:{INK}; }}
 
-.hdr {{ background:linear-gradient(135deg,{OR} 0%,#FF8A1F 100%); display:flex; flex-direction:column; }}
+.hdr {{ background:linear-gradient(90deg,{OR} 0%,#FF8A1F 100%); display:flex; flex-direction:column; }}
 .status {{ height:44px; padding:0 24px; display:flex; align-items:center; justify-content:space-between; font-weight:600; font-size:15px; color:#FFFFFF; }}
 .top {{ padding:10px 16px 0; display:flex; align-items:flex-start; gap:10px; }}
 .loc {{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }}
@@ -428,6 +442,9 @@ body {{ background:#E5E7EB; font-family:'Inter',sans-serif; color:{INK2}; -webki
 .nav {{ position:absolute; left:0; right:0; bottom:0; height:84px; background:#FFFFFF; border-top:1px solid {LINE}; display:flex; padding:10px 8px 0; }}
 .nav__i {{ flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; font-size:11px; font-weight:500; color:{MUTED}; }}
 .nav__i.on {{ color:{OR}; font-weight:600; }}
+.lf {{ height:52px; margin:4px 16px 0; padding:0 14px; border-radius:14px; background:{BG2}; display:flex; align-items:center; gap:10px; font-size:13px; }}
+.lf__t {{ flex:1; color:{INK3}; }}
+.lf__a {{ font-weight:700; color:{OR}; }}
 .homebar {{ position:absolute; bottom:8px; left:128px; width:134px; height:5px; border-radius:3px; background:{INK}; }}
 </style></head><body>
 <div class="screen">
@@ -491,12 +508,11 @@ body {{ background:#E5E7EB; font-family:'Inter',sans-serif; color:{INK2}; -webki
   <div class="nav">
     <div class="nav__i on">{ic("home", 22, OR, 2)}Home</div>
     <div class="nav__i">{ic("wrench", 22, MUTED, 1.8)}Bookings</div>
-    <div class="nav__i">{ic("bag", 22, MUTED, 1.8)}Shop</div>
     <div class="nav__i">{ic("user", 22, MUTED, 1.8)}Account</div>
   </div>
   <div class="homebar"></div>
 </div>
-{extra_banners}</body></html>"""
+{extra_banners}{offline_frame()}</body></html>"""
 
 open(OUT, "w").write(page)
 print("wrote", OUT, len(page) // 1024, "KB")

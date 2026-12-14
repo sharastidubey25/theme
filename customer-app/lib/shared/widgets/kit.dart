@@ -168,43 +168,39 @@ class LinkText extends StatelessWidget {
 }
 
 // ============================================================== layout
-/// Screen frame used by every inner page: round back button + title (+ trailing), body, optional footer.
-class PageFrame extends StatelessWidget {
-  const PageFrame({super.key, required this.title, required this.body, this.footer, this.trailing, this.subtitle, this.showBack = true, this.onBack, this.header});
-  final String title;
-  final String? subtitle;
-  final Widget body;
-  final Widget? footer, trailing, header;
-  final bool showBack;
-  final VoidCallback? onBack;
+/// Left-to-right, so a [TopBar] and the header part scrolling under it join without a seam.
+const orangeBar = LinearGradient(colors: [AppColors.orange, AppColors.orange2]);
 
+/// Bar that stays at the top while the page scrolls, so the white status-bar icons are always on colour.
+/// Use as the first child of the body Column, above the scrolling part.
+class TopBar extends StatelessWidget {
+  const TopBar({super.key, required this.child, this.colors = const [AppColors.orange, AppColors.orange2], this.top = 6, this.bottom = 8});
+  final Widget child;
+  final List<Color> colors;
+  final double top, bottom;
   @override
-  Widget build(BuildContext context) => Scaffold(
-        backgroundColor: Colors.white,
-        body: SafeArea(
-          bottom: footer == null,
-          child: Column(children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
-              child: SizedBox(
-                height: 48,
-                child: Row(children: [
-                  if (showBack) ...[BackBtn(onTap: onBack), const SizedBox(width: 12)],
-                  Expanded(
-                    child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.h(17)),
-                      if (subtitle != null) Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.b(12, color: AppColors.muted, w: FontWeight.w600)),
-                    ]),
-                  ),
-                  ?trailing,
-                ]),
-              ),
-            ),
-            ?header,
-            Expanded(child: body),
-            ?footer,
-          ]),
-        ),
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + top, 16, bottom),
+        // the 1px shadow hides the hairline between the bar and the header below on fractional screen densities
+        decoration: BoxDecoration(gradient: LinearGradient(colors: colors), boxShadow: [BoxShadow(color: colors.first, offset: const Offset(0, 1))]),
+        child: child,
+      );
+}
+
+/// Product / rent detail: grey strip (same colour as the photo area) that keeps back, heart and cart fixed while the page scrolls.
+class DetailBar extends StatelessWidget {
+  const DetailBar({super.key, required this.child});
+  final Widget child;
+
+  /// Height below the status bar: 6 + 40 px buttons + 8.
+  static const height = 54.0;
+  @override
+  Widget build(BuildContext context) => Container(
+        color: AppColors.bg2,
+        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
+        height: MediaQuery.paddingOf(context).top + height,
+        child: child,
       );
 }
 
@@ -330,8 +326,9 @@ class KV extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 5),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SizedBox(width: 120, child: Text(k, style: AppText.b(12.5, color: AppColors.muted, w: FontWeight.w500))),
-          Expanded(child: Text(v, textAlign: TextAlign.right, style: AppText.b(13, color: vColor ?? AppColors.ink, w: bold ? FontWeight.w700 : FontWeight.w600))),
+          Expanded(child: Text(k, style: AppText.b(12.5, color: AppColors.muted, w: FontWeight.w500))),
+          const SizedBox(width: 12),
+          Text(v, style: AppText.b(13, color: vColor ?? AppColors.ink, w: bold ? FontWeight.w700 : FontWeight.w600)),
         ]),
       );
 }

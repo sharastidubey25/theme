@@ -4,10 +4,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 * { margin:0; padding:0; box-sizing:border-box; }
-body { background:#E5E7EB; font-family:'Inter',sans-serif; color:#1E293B; -webkit-font-smoothing:antialiased; display:flex; justify-content:center; padding:24px 0; }
+body { background:#E5E7EB; font-family:'Inter',sans-serif; color:#1E293B; -webkit-font-smoothing:antialiased; display:flex; justify-content:center; align-items:flex-start; gap:40px; padding:24px 0; }
 .screen { width:390px; background:#FFFFFF; display:flex; flex-direction:column; overflow:hidden; position:relative; }
 .h { font-family:'Manrope',sans-serif; font-weight:800; color:#0B1220; }
 .gal { height:320px; background:#F6F7F9; position:relative; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.dbar { height:98px; background:#F6F7F9; position:relative; flex-shrink:0; }
 .gal img { width:250px; height:210px; object-fit:contain; mix-blend-mode:multiply; margin-top:20px; }
 .status { position:absolute; left:0; right:0; top:0; height:44px; padding:0 24px; display:flex; align-items:center; justify-content:space-between; font-weight:600; font-size:15px; color:#0B1220; }
 .bar { position:absolute; left:16px; right:16px; top:50px; display:flex; justify-content:space-between; }
@@ -65,5 +66,13 @@ body { background:#E5E7EB; font-family:'Inter',sans-serif; color:#1E293B; -webki
     <div class="foot__p"><div class="h foot__v">₹4,128.82</div><div class="foot__s">per month</div></div>
     <div class="foot__btn">Add to cart</div>
   </div>
+</div>
+<!-- scrolled: the grey strip with back / cart stays fixed (DetailBar in lib/shared/widgets/kit.dart) -->
+<div class="screen" style="height:844px">
+  <div class="dbar"><div class="status"><span>9:41</span><span style="font-size:12px">●●● ▮</span></div>
+    <div class="bar"><div class="circ"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B1220" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div><div class="circ"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B1220" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.2 10.5h10.3L19.5 8H8"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg><div class="circ__n">1</div></div></div></div>
+  <div class="lb">RENTAL PLAN</div><div class="blk"><div class="r"><span class="ck"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="r__b"><div class="r__t">Monthly plan</div><div class="r__s">Pay month by month</div></div></div><div class="r"><span class="ck"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="r__b"><div class="r__t">Delivered &amp; set up</div><div class="r__s">At home or office</div></div></div><div class="r"><span class="ck"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="r__b"><div class="r__t">Home &amp; office use</div><div class="r__s">For personal or business work</div></div></div></div>
+  <div class="lb">SPECIFICATIONS</div><div class="blk"><div class="r"><span class="r__k">Brand</span><span class="r__v">Lenovo</span></div><div class="r"><span class="r__k">Series</span><span class="r__v">ThinkCentre M70t</span></div><div class="r"><span class="r__k">Form Factor</span><span class="r__v">Tower</span></div><div class="r"><span class="r__k">Processor</span><span class="r__v">Intel Core i7 10th Gen</span></div><div class="r"><span class="r__k">Processor Model</span><span class="r__v">Intel Core i7-10700</span></div><div class="r"><span class="r__k">Base Speed</span><span class="r__v">2.90 GHz</span></div><div class="more">Show all 20</div></div>
+  <div class="foot"><div class="foot__p"><div class="h foot__v">₹4,128.82</div><div class="foot__s">per month</div></div><div class="foot__btn">Add to cart</div></div>
 </div>
 </body></html>

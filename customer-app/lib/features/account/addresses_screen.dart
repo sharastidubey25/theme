@@ -50,7 +50,7 @@ class AddressesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final list = ref.watch(_addressListProvider(kind));
-    final items = list.value ?? const <Map<String, dynamic>>[];
+    final items = list.valueOrNull ?? const <Map<String, dynamic>>[];
     final active = [for (final a in items) if ('${a['is_deleted']}' != '1') a];
     final removed = [for (final a in items) if ('${a['is_deleted']}' == '1') a];
     final noun = _branch ? 'branch' : 'address';

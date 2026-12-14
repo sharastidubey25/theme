@@ -68,7 +68,7 @@ class _BrandsScreenState extends ConsumerState<BrandsScreen> {
   @override
   Widget build(BuildContext context) {
     final brands = ref.watch(_brandsProvider);
-    final all = [...?brands.value]..sort((a, b) => str(a['brand_name']).trim().toLowerCase().compareTo(str(b['brand_name']).trim().toLowerCase()));
+    final all = [...?brands.valueOrNull]..sort((a, b) => str(a['brand_name']).trim().toLowerCase().compareTo(str(b['brand_name']).trim().toLowerCase()));
     final term = q.text.trim().toLowerCase();
     final shown = term.isEmpty ? all : all.where((b) => str(b['brand_name']).toLowerCase().contains(term)).toList();
     final popular = all.where((b) => '${b['is_highlighted']}' == '1').take(8).toList();

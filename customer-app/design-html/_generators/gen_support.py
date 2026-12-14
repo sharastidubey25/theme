@@ -2,7 +2,7 @@
 
 Run: python3 -I gen_support.py <generators dir> <out.html>
 Live data: support.json (technical-support/engineers). Figma-safe: images inlined, flexbox only.
-Frames: 01 all engineers (logged in, wallet ₹250) · 02 "Online now" filter.
+Frames: 01 all engineers (logged in, wallet ₹250) · 02 "Online now" filter · 03 scrolled (fixed bar).
 """
 import json
 import re
@@ -75,6 +75,15 @@ HEADER = f"""<div class="hdr">{STATUS}
 </div>"""
 
 
+# Scrolled: status bar + back + title stay fixed (TopBar in lib/shared/widgets/kit.dart), the rest moves under it.
+BAR = f'''<div class="hdr hdr--bar">{STATUS}<div class="bar"><div class="back">{ic("back", 20, INK, 2)}</div><div class="h bar__t">Tech support</div></div></div>'''
+
+
+def scrolled():
+    lst = sorted(ENG, key=lambda e: not online(e))
+    return f'{BAR}<div class="cut"><div class="list list--up">{"".join(card(e) for e in lst[1:6])}</div></div>'
+
+
 def chips(online_only):
     out = f'<div class="fc{" on" if not online_only else ""}">All</div><div class="fc{" on" if online_only else ""}">Online now</div>'
     return out + "".join(f'<div class="fc">{y}+ yrs</div>' for y in YEARS)
@@ -93,13 +102,16 @@ body {{ background:#E5E7EB; font-family:'Inter',sans-serif; color:{INK2}; -webki
 .cap {{ width:390px; font:600 12px/1 'JetBrains Mono',monospace; color:{INK3}; letter-spacing:.06em; margin-bottom:10px; }}
 .screen {{ width:390px; background:#FFFFFF; display:flex; flex-direction:column; overflow:hidden; padding-bottom:16px; }}
 .h {{ font-family:'Manrope',sans-serif; font-weight:800; color:{INK}; }}
-.status {{ height:44px; padding:0 8px; display:flex; align-items:center; justify-content:space-between; font-weight:600; font-size:15px; color:{INK}; }}
-.hdr {{ background:linear-gradient(135deg,#FFF1E6 0%,#FFDDC2 100%); padding:0 16px 20px; display:flex; flex-direction:column; }}
+.status {{ height:44px; padding:0 8px; display:flex; align-items:center; justify-content:space-between; font-weight:600; font-size:15px; color:#FFFFFF; }}
+.hdr {{ background:linear-gradient(90deg,{OR} 0%,#FF8A1F 100%); padding:0 16px 20px; display:flex; flex-direction:column; }}
+.hdr--bar {{ padding-bottom:8px; }}
+.cut {{ height:746px; overflow:hidden; display:flex; flex-direction:column; }}
+.list--up {{ margin-top:-60px; flex-shrink:0; }}
 .bar {{ margin-top:6px; display:flex; align-items:center; gap:12px; }}
-.back {{ width:40px; height:40px; border-radius:20px; background:#FFFFFF; border:1px solid #FFD3B0; display:flex; align-items:center; justify-content:center; }}
-.bar__t {{ font-size:17px; }}
-.hero__h {{ margin-top:20px; font-size:22px; line-height:28px; }}
-.hero__s {{ margin-top:6px; font-size:13px; font-weight:500; color:{INK3}; }}
+.back {{ width:40px; height:40px; border-radius:20px; background:#FFFFFF; display:flex; align-items:center; justify-content:center; }}
+.bar__t {{ font-size:22px; line-height:27px; color:#FFFFFF; }}
+.hero__h {{ margin-top:20px; font-size:20px; line-height:26px; color:#FFFFFF; }}
+.hero__s {{ margin-top:6px; font-size:13px; font-weight:500; color:rgba(255,255,255,.88); }}
 .wal {{ margin-top:14px; padding:10px 14px 10px 12px; border-radius:16px; background:#FFFFFF; display:flex; align-items:center; gap:10px; }}
 .wal__ic {{ width:34px; height:34px; border-radius:17px; background:{OR_SOFT}; display:flex; align-items:center; justify-content:center; }}
 .wal__t {{ flex:1; font-size:13px; color:{INK3}; }}
@@ -131,7 +143,7 @@ body {{ background:#E5E7EB; font-family:'Inter',sans-serif; color:{INK2}; -webki
 .chip {{ height:38px; padding:0 14px; border-radius:19px; background:{BG2}; display:flex; align-items:center; font-size:13px; font-weight:600; color:{MUTED}; }}
 """
 
-frames = [("01 · TECH SUPPORT — ALL ENGINEERS", body()), ("02 · ONLINE NOW", body(True))]
+frames = [("01 · TECH SUPPORT — ALL ENGINEERS", body()), ("02 · ONLINE NOW", body(True)), ("03 · SCROLLED — BAR STAYS FIXED", scrolled())]
 page = (f'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=390"><title>FixPapa App — Tech support</title>'
         f'<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">'
         f'<style>{CSS}</style></head><body>'

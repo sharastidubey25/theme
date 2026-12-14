@@ -67,7 +67,7 @@ class _AmcScreenState extends ConsumerState<AmcScreen> {
     final plans = ref.watch(_amcPlansProvider);
     final brands = ref.watch(_amcBrandsProvider);
     final faqs = ref.watch(_amcFaqsProvider);
-    final list = plans.value ?? const <Map<String, dynamic>>[];
+    final list = plans.valueOrNull ?? const <Map<String, dynamic>>[];
     final plan = list.isEmpty ? null : list[sel.clamp(0, list.length - 1)];
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -75,6 +75,7 @@ class _AmcScreenState extends ConsumerState<AmcScreen> {
         backgroundColor: AppColors.bg2,
         body: Stack(children: [
           Column(children: [
+            const _Bar(),
             Expanded(
               child: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
                 // header with the stats card floating over its bottom edge
@@ -217,15 +218,13 @@ class _AmcScreenState extends ConsumerState<AmcScreen> {
   }
 }
 
-/// Orange header: back, title, subtitle, headline, "Non-comprehensive IT support".
-class _Header extends StatelessWidget {
-  const _Header();
+/// Fixed orange bar: back, title, subtitle; the rest of the header scrolls under it.
+class _Bar extends StatelessWidget {
+  const _Bar();
+
   @override
-  Widget build(BuildContext context) => Container(
-        padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 6, 16, 50),
-        decoration: const BoxDecoration(gradient: LinearGradient(colors: [AppColors.orange, AppColors.orange2], begin: Alignment.topLeft, end: Alignment.bottomRight)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
+  Widget build(BuildContext context) => TopBar(
+        child: Row(children: [
             GestureDetector(
               onTap: () => context.canPop() ? context.pop() : context.go('/'),
               child: Container(
@@ -244,7 +243,17 @@ class _Header extends StatelessWidget {
               ]),
             ),
           ]),
-          const SizedBox(height: 18),
+      );
+}
+
+/// Orange header under the fixed bar: headline, "Non-comprehensive IT support".
+class _Header extends StatelessWidget {
+  const _Header();
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 50),
+        decoration: const BoxDecoration(gradient: orangeBar),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 300),
             child: Text('Exclusive discounts on AMC service packages', style: AppText.h(21, color: Colors.white, height: 27)),

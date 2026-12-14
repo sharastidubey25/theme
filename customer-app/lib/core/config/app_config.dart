@@ -11,7 +11,6 @@ abstract final class AppConfig {
 
   static const termsUrl = 'https://fixpapa.com/terms-and-conditions';
   static const privacyUrl = 'https://fixpapa.com/privacy-policy';
-  static const contactUrl = 'https://fixpapa.com/contact-us';
 }
 
 /// CDN folders (Config.FilePath in the RN app).

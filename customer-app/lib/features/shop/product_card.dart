@@ -47,7 +47,7 @@ class ProductCard extends StatelessWidget {
           Text(str(product['brand_name'], ''), maxLines: 1, style: AppText.b(11, color: AppColors.muted, w: FontWeight.w500)),
           const SizedBox(height: 2),
           SizedBox(
-            height: 34,
+            height: MediaQuery.textScalerOf(context).scale(13) / 13 * 34,
             child: Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.b(13, color: AppColors.ink2, w: FontWeight.w500, height: 17)),
           ),
           const SizedBox(height: 6),
@@ -76,7 +76,8 @@ class ProductRail extends StatelessWidget {
   final List<Map<String, dynamic>> items;
   @override
   Widget build(BuildContext context) => SizedBox(
-        height: 252,
+        // photo 148 + text part, which grows with the phone's font size
+        height: 148 + 114 * MediaQuery.textScalerOf(context).scale(13) / 13,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -86,6 +87,9 @@ class ProductRail extends StatelessWidget {
         ),
       );
 }
+
+/// Grid cell height for a [ShopTile] of width [w]; the text part grows with the phone's font size.
+double shopTileHeight(BuildContext context, double w) => w * .87 + 118 * MediaQuery.textScalerOf(context).scale(13) / 13;
 
 /// Shared listing tile (Refurbished, Product list) — borderless product tile: photo (heart), brand · rating, name, price / MRP / % off, "Add to cart" link.
 class ShopTile extends StatelessWidget {

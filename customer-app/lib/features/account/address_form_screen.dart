@@ -113,8 +113,8 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
     if (!_validate()) return;
     setState(() => busy = true);
     final api = ref.read(apiProvider);
-    final states = ref.read(statesProvider).value ?? const [];
-    final cities = ref.read(citiesProvider('$stateID')).value ?? const [];
+    final states = ref.read(statesProvider).valueOrNull ?? const [];
+    final cities = ref.read(citiesProvider('$stateID')).valueOrNull ?? const [];
     final stateName = '${states.where((s) => '${s['id']}' == '$stateID').firstOrNull?['state_name'] ?? ''}';
     final cityName = '${cities.where((c) => '${c['id']}' == '$cityID').firstOrNull?['city_name'] ?? ''}';
     // RN always had map coordinates; resolve them when the user typed the address by hand.
@@ -258,8 +258,8 @@ class _AddressFormScreenState extends ConsumerState<AddressFormScreen> {
             : widget.returnToCheckout
                 ? 'For this order'
                 : 'Saved for faster bookings';
-    final stateList = states.value ?? const <Map<String, dynamic>>[];
-    final cityList = cities.value ?? const <Map<String, dynamic>>[];
+    final stateList = states.valueOrNull ?? const <Map<String, dynamic>>[];
+    final cityList = cities.valueOrNull ?? const <Map<String, dynamic>>[];
     final stateName = '${stateList.where((x) => '${x['id']}' == '$stateID').firstOrNull?['state_name'] ?? ''}';
     final cityName = '${cityList.where((x) => '${x['id']}' == '$cityID').firstOrNull?['city_name'] ?? ''}';
     final rows = <Widget>[

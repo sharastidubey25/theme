@@ -114,8 +114,13 @@ class _BookReviewScreenState extends ConsumerState<BookReviewScreen> {
       };
       final res = await api.createServiceCall(params);
       final id = res.map['serviceCallID'];
+      // The booking is saved from here on: a failed photo upload must not send the customer back to Confirm (second booking).
       if (d.images.isNotEmpty) {
-        await api.uploadServiceCallImages(serviceCallID: id, paths: List.of(d.images));
+        try {
+          await api.uploadServiceCallImages(serviceCallID: id, paths: List.of(d.images));
+        } catch (_) {
+          if (mounted) toast(context, 'Booking saved, but the photos were not uploaded', error: true);
+        }
       }
       if (!mounted) return;
       final summary = {
@@ -140,7 +145,7 @@ class _BookReviewScreenState extends ConsumerState<BookReviewScreen> {
       return const Scaffold(body: SafeArea(child: EmptyState(icon: 'info', title: 'Booking incomplete', message: 'Please start again.')));
     }
     final sub = ref.watch(subServiceProvider(('${d.serviceID}', '${d.subServiceID}')));
-    final s = sub.value;
+    final s = sub.valueOrNull;
     final base = s == null ? d.price : toNum(s['minimum_service_price']);
     final cg = toNum(s?['cgst'] ?? d.service?['cgst']), sg = toNum(s?['sgst'] ?? d.service?['sgst']);
     final total = rnTaxedCost(base, cg + sg);
